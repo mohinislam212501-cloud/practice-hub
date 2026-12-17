@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>বিশ্ব সভ্যতা – ইন্টারেক্টিভ শিক্ষা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4efe6; --fg: #1b1917; --muted: #57534e; --card: #fffdf9;
+      --bd: #ded5c5; --accent: #0f766e; --chip-bg: #f5efe4;
+    }
+    html.dark {
+      --bg: #0f172a; --fg: #f1f5f9; --muted: #94a3b8; --card: #1e293b;
+      --bd: #334155; --accent: #2dd4bf; --chip-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: "Noto Sans Bengali", system-ui, sans-serif;
+      font-size: 15px; line-height: 1.6; padding-bottom: 24px;
+    }
+    h1, h2, h3 { font-family: "Anek Bangla", sans-serif; margin: 0; }
+    main { max-width: 1020px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .top-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
+      color: #fff; border-radius: 18px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .progress-wrap { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #ccfbf1; }
+    .progress-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #fbbf24; width: 0%; transition: width 0.3s; }
+    button.btn {
+      font: inherit; font-size: 0.84rem; font-weight: 700; border: 1px solid var(--bd);
+      background: var(--card); color: var(--fg); border-radius: 10px; padding: 6px 11px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    button.btn.icon-step { min-width: 38px; height: 38px; justify-content: center; font-size: 1.1rem; background: var(--chip-bg); }
+    .tabs-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card, .panel, .timeline-box {
+      background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 12px 14px;
+    }
+    details.learn-box { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 9px 12px; margin-bottom: 7px; }
+    details.learn-box summary { font-weight: 700; cursor: pointer; }
+    .tree { background: var(--bg); border: 1px dashed var(--bd); border-radius: 10px; padding: 10px; margin-top: 6px; white-space: pre-wrap; font-size: 0.84rem; }
+
+    /* Visual Hierarchy: Muted Watermark Base Map vs Prominent Civilization Foreground */
+    #baseMapMount .country-path {
+      fill-opacity: 0.25 !important;
+      stroke: #94a3b8 !important;
+      stroke-opacity: 0.42 !important;
+      stroke-dasharray: none !important;
+    }
+    #baseMapMount .continent-hull {
+      opacity: 0.22 !important;
+      stroke-dasharray: 3 5 !important;
+    }
+    #baseMapMount .sea-zone {
+      fill-opacity: 0.08 !important;
+      stroke-opacity: 0.18 !important;
+    }
+    #baseMapMount .ocean-label,
+    #baseMapMount .continent-label {
+      opacity: 0.35 !important;
+      font-weight: 600 !important;
+    }
+    #baseMapMount .sea-label {
+      fill: #64748b !important;
+      opacity: 0.42 !important;
+      font-weight: 500 !important;
+    }
+    #baseMapMount .country-label {
+      fill: #64748b !important;
+      stroke: rgba(255, 255, 255, 0.65) !important;
+      stroke-width: 0.8px !important;
+      font-weight: 500 !important;
+      opacity: 0.42 !important;
+    }
+    html.dark #baseMapMount .country-label {
+      fill: #94a3b8 !important;
+      stroke: rgba(15, 23, 42, 0.65) !important;
+    }
+    #baseMapMount .river-path {
+      stroke: #38bdf8 !important;
+      opacity: 0.55 !important;
+    }
+    #baseMapMount .topic-zone {
+      fill-opacity: 0.38 !important;
+      stroke-opacity: 0.95 !important;
+    }
+    #baseMapMount .topic-umbrella {
+      stroke-dasharray: 4 3 !important;
+      stroke-opacity: 0.9 !important;
+    }
+    .civ-highlight-river {
+      fill: none;
+      stroke: #0284c7;
+      stroke-width: 3.5px;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 3px rgba(2, 132, 199, 0.75));
+      pointer-events: none;
+    }
+    .civ-river-label {
+      font-family: "Noto Sans Bengali", sans-serif;
+      font-weight: 700;
+      font-size: 7.2px;
+      fill: #0369a1;
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 2.2px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .civ-place-dot {
+      fill: #ef4444;
+      stroke: #ffffff;
+      stroke-width: 1.6px;
+      pointer-events: none;
+    }
+    .civ-place-label {
+      font-family: "Noto Sans Bengali", sans-serif;
+      font-weight: 700;
+      font-size: 7px;
+      fill: #991b1b;
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 2px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .civ-map-badge {
+      font-family: "Anek Bangla", "Noto Sans Bengali", sans-serif;
+      font-weight: 800;
+      font-size: 10.5px;
+      fill: #ffffff;
+      pointer-events: none;
+    }
+
+    /* Dynamic Base Map Slot (Loaded from Drive BCS_Vocab_Data/WorldBaseMap.html) */
+    #baseMapMount {
+      width: 100%;
+      min-height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--bd);
+      background: #dbeafe;
+      position: relative;
+    }
+    .map-loader-msg {
+      padding: 40px 16px;
+      text-align: center;
+      font-weight: 700;
+      color: #0369a1;
+      font-size: 0.9rem;
+    }
+
+    .timeline-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .yr-badge {
+      background: rgba(15,118,110,0.12); color: var(--accent); border: 1px solid rgba(15,118,110,0.3);
+      border-radius: 8px; padding: 3px 10px; font-weight: 800; min-width: 120px; text-align: center;
+    }
+    .sl-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .sl-controls input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .active-civs-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .civ-pill {
+      padding: 2px 9px; border-radius: 99px; border: 1px solid var(--bd);
+      background: var(--chip-bg); color: var(--fg); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .civ-pill.active { border-color: var(--accent); background: rgba(15,118,110,0.15); }
+
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+    .tile {
+      border: 2px solid var(--bd); background: var(--card); color: var(--fg);
+      border-radius: 12px; padding: 8px 6px; font: inherit; font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; position: relative;
+    }
+    .tile.on { border-width: 3px; background: rgba(15, 118, 110, 0.12); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }
+    .tile.dim { opacity: 0.42; }
+    .tile.seen::after { content: "✓"; position: absolute; top: 4px; right: 7px; font-size: 0.72rem; color: var(--accent); font-weight: 800; }
+
+    .front { text-align: center; cursor: pointer; padding: 14px 8px; }
+    .front .ic { font-size: 2.8rem; }
+    .sec { margin: 6px 0; font-size: 0.92rem; }
+    .gift { font-weight: 700; margin: 3px 0; }
+    .gift::before { content: "🔥 "; }
+    .mn { background: var(--bg); border-left: 4px solid var(--c, var(--accent)); padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 0.88rem; }
+
+    .rel-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .rel-card { background: var(--card); border: 1px solid var(--bd); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .rel-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+    .rel-tag { font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--chip-bg); border: 1px solid var(--bd); cursor: pointer; }
+    .rel-tip { margin-top: 6px; padding: 6px 9px; border-radius: 8px; background: rgba(15,118,110,0.1); color: var(--accent); font-size: 0.84rem; font-weight: 700; }
+
+    .cmp-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .cmp-select { width: 100%; font: inherit; font-weight: 700; padding: 7px; border-radius: 10px; border: 1.5px solid var(--bd); background: var(--chip-bg); color: var(--fg); }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .cmp-table th, .cmp-table td { border: 1px solid var(--bd); padding: 7px 9px; text-align: left; vertical-align: top; }
+    .cmp-table th { background: var(--chip-bg); width: 22%; }
+
+    .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    @media (max-width: 540px) { .q-opts { grid-template-columns: 1fr; } }
+    .q-opt { text-align: left; font: inherit; font-size: 0.84rem; font-weight: 700; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--bd); background: var(--chip-bg); color: var(--fg); cursor: pointer; }
+    .q-opt.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .q-opt.bad { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .grp { grid-column: 1/-1; font-weight: 700; margin: 6px 0 0; opacity: .85; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top-bar">
+      <div>
+        <h1>🌍 বিশ্ব সভ্যতা – ইন্টারেক্টিভ শিক্ষা</h1>
+        <div class="top-sub">সেন্ট্রাল ম্যাপ: /maps/INTL_WORLD_BASE_MAP_V1 • বিসিএস ও আন্তর্জাতিক বিষয়াবলি</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizToggleBtn" type="button">🎯 কুইজ</button>
+        <button class="btn" id="themeToggleBtn" type="button">🌙 থিম</button>
+      </div>
+      <div class="progress-wrap">
+        <span id="masteryTxt">অগ্রগতি: ০/১৬</span>
+        <div class="progress-bar"><div class="progress-fill" id="masteryFill"></div></div>
+      </div>
+    </header>
+
+    <div class="tabs-row">
+      <button class="btn active" id="tb1" type="button">📖 সভ্যতা কী?</button>
+      <button class="btn" id="tb2" type="button">🗺️ ম্যাপ ও কার্ড</button>
+      <button class="btn" id="tb3" type="button">🔗 সম্পর্ক ও তুলনা</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="v1">
+      <details class="learn-box" open><summary>🌍 ১. পৃথিবীর শুরু ও মানুষ</summary><p>পৃথিবীর বয়স প্রায় ৪৫০ কোটি বছর। হোমো স্যাপিয়েন্স এসেছে মাত্র আনুমানিক ৩ লক্ষ বছর আগে।</p></details>
+      <details class="learn-box"><summary>🔥 ২. আগুন, হাতিয়ার ও কৃষি</summary><p>আগুন ও হাতিয়ার ব্যবহারের ফলে প্রথম সভ্যতার সূচনা। ১০–১২ হাজার বছর আগে কৃষির আবিষ্কারে স্থায়ী গ্রাম গড়ে ওঠে।</p></details>
+      <details class="learn-box"><summary>🌊 ৩. কেন সব সভ্যতা নদীর তীরে?</summary><p>নদীর উর্বর পলিমাটি, সেচ ও নৌবাণিজ্যের জন্য সুমের (টাইগ্রিস-ইউফ্রেটিস), মিশর (নীল), সিন্ধু (সিন্ধু নদ) গড়ে ওঠে।</p></details>
+      <details class="learn-box"><summary>🧩 ৪. কে কার ভেতরে? (পরিবার-গাছ)</summary>
+        <div class="tree">🏺 মেসোপটেমীয় (ছাতা-নাম, দুই নদীর মাঝে — বর্তমান ইরাক অঞ্চল)
+   ├ 🛞 সুমেরীয় (সবচেয়ে প্রাচীন, দক্ষিণে মোহনার কাছে)
+   ├ ⚖️ ব্যাবিলনীয় (মাঝে, ইউফ্রেটিস তীরে)
+   ├ ⚔️ অ্যাসিরীয় (উত্তরে, টাইগ্রিস তীরে)
+   └ 🌌 ক্যালডীয় (দক্ষিণে পারস্য উপসাগরের কাছে, নতুন ব্যাবিলনীয়)
+
+স্বতন্ত্র সভ্যতা: 🔺 মিশরীয়, 🏙️ সিন্ধু, ⛵ ফিনিশীয়, 🦁 পারস্য, 🏛️ গ্রিক</div>
+      </details>
+      <details class="learn-box"><summary>⛓️ ৫. ক্ষমতার ধারাবাহিকতা</summary><p>সুমেরীয় → ব্যাবিলনীয় → অ্যাসিরীয় (৬১২ খ্রি.পূ. পতন) → ক্যালডীয় → ৫৩৯ খ্রি.পূ. পারস্যের ব্যাবিলন দখল → ৩৩০ খ্রি.পূ. আলেকজান্ডারের পারস্য জয়।</p></details>
+      <button class="btn primary" onclick="tab(2)" type="button">👉 ম্যাপে দেখুন</button>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="v2" style="display:none">
+      <!-- Dynamic Mount Point: Loads WorldBaseMap.html automatically from Google Drive -->
+      <div id="baseMapMount">
+        <div class="map-loader-msg" id="mapLoaderStatus">🌍 Google Drive (BCS_Vocab_Data) থেকে বিশ্ব বেজ মানচিত্র লোড হচ্ছে...</div>
+      </div>
+
+      <div class="timeline-box">
+        <div class="timeline-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-weight:800;font-size:0.86rem">⏳ সময়কাল (খ্রি.পূ.):</span>
+            <span class="yr-badge" id="yr">সব সময়</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <select id="stepSelect" style="font:inherit;font-size:0.8rem;font-weight:700;padding:4px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--chip-bg);color:var(--fg)">
+              <option value="10" selected>১০ বছর</option>
+              <option value="50">৫০ বছর</option>
+              <option value="250">২৫০ বছর</option>
+            </select>
+            <button class="btn" id="all" type="button">সব সময়</button>
+          </div>
+        </div>
+        <div class="sl-controls">
+          <button class="btn icon-step" id="stepMinusBtn" type="button">−</button>
+          <input type="range" id="sld" min="300" max="5000" step="10" value="5000" dir="rtl" />
+          <button class="btn icon-step" id="stepPlusBtn" type="button">+</button>
+        </div>
+        <div class="active-civs-strip" id="activeCivsStrip"></div>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+      <div class="panel" id="panel">ম্যাপে পিন বা নিচের কার্ডে ট্যাপ করুন 👆</div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="v3" style="display:none">
+      <div class="card" style="margin-bottom:10px">
+        <h2 style="margin-bottom:8px">⚖️ দুটি সভ্যতার পাশাপাশি তুলনা</h2>
+        <div class="cmp-controls">
+          <select class="cmp-select" id="cmpA"></select>
+          <select class="cmp-select" id="cmpB"></select>
+        </div>
+        <div style="overflow-x:auto"><table class="cmp-table" id="cmpTable"></table></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:6px">🔗 ছাতা-ক্যাটাগরি, দিক, ধারাবাহিকতা ও দার্শনিক সম্পর্ক</h2>
+        <div class="rel-filters" id="relFilters">
+          <button class="btn active" data-cat="all" type="button">সবগুলো</button>
+          <button class="btn" data-cat="umbrella_relation" type="button">🧩 ছাতা-ক্যাটাগরি</button>
+          <button class="btn" data-cat="geography_direction" type="button">🧭 দিক ও নদী</button>
+          <button class="btn" data-cat="timeline_order" type="button">⛓️ ধারাবাহিকতা</button>
+          <button class="btn" data-cat="contemporary_compare" type="button">⏳ সমসাময়িকতা ও তুলনা</button>
+          <button class="btn" data-cat="thinker_connection" type="button">🧠 দার্শনিক</button>
+        </div>
+        <div id="relList"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <div class="card" id="quizBox" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>🎯 দ্রুত বিসিএস কুইজ</h3>
+        <span id="qScoreTxt" style="font-weight:800;color:var(--accent)">স্কোর: ০/০</span>
+      </div>
+      <div id="qPromptTxt" style="margin-top:8px;font-weight:700"></div>
+      <div class="q-opts" id="qOptsGrid"></div>
+      <div id="qFeedbackTxt" style="margin-top:8px;font-size:0.85rem;font-weight:700"></div>
+      <button class="btn primary" id="qNextBtn" style="margin-top:8px" type="button">পরের প্রশ্ন →</button>
+    </div>
+  </main>
+
+  <script>
+    // Base Map Key Identifier (Zero map code inside this file!)
+    const REQUIRED_BASE_MAP_KEY = "INTL_WORLD_BASE_MAP_V1";
+
+    const D = [
+      { k: "mes", isUmbrella: true, n: "মেসোপটেমীয়", ic: "🏺", c: "#b45309", lat: 33.5, lng: 43.8, zoom: 5.5, s: 5000, e: 539,
+        rivers: [
+          { name: "টাইগ্রিস (দজলা)", coords: [[40.2,37.8],[43.1,36.3],[44.5,33.3],[47.4,31.0]] },
+          { name: "ইউফ্রেটিস (ফোরাত)", coords: [[38.8,37.5],[40.5,35.2],[44.4,32.5],[47.4,31.0]] }
+        ],
+        places: [
+          { name: "উর ও ব্যাবিলন", lat: 32.5, lng: 44.4 },
+          { name: "নিনেভে", lat: 36.3, lng: 43.1 }
+        ],
+        poly: [[38.0,38.0],[44.5,37.2],[47.8,33.5],[48.6,29.8],[44.8,30.2],[39.5,34.0]],
+        w: "টাইগ্রিস ও ইউফ্রেটিস নদীর মাঝে (বর্তমান ইরাক, পূর্ব সিরিয়া ও দ.পূর্ব তুরস্ক)", wh: "খ্রি.পূ. ৫০০০",
+        who: "ছাতা-অঞ্চল: সুমেরীয়, ব্যাবিলনীয়, অ্যাসিরীয়, ক্যালডীয়",
+        g: ["বিশ্বের প্রাচীনতম সভ্যতার অঞ্চল", "গ্রিক অর্থ = দুই নদীর মধ্যবর্তী ভূমি", "৪টি উপ-সভ্যতার ছাতা-নাম"],
+        m: "মেসো = মাঝে, পটেমিয়া = নদী। চার ধাপ: সু → ব্যা → অ্যা → ক্যা" },
+      { k: "sum", parent: "mes", n: "সুমেরীয়", ic: "🛞", c: "#8b5a2b", lat: 31.0, lng: 46.2, zoom: 6.5, s: 4000, e: 2000,
+        rivers: [
+          { name: "টাইগ্রিস-ইউফ্রেটিস মোহনা", coords: [[44.2,32.5],[46.0,31.5],[47.4,31.0],[48.4,29.9]] }
+        ],
+        places: [
+          { name: "উর নগরী", lat: 30.96, lng: 46.10 },
+          { name: "উরুক", lat: 31.32, lng: 45.64 }
+        ],
+        poly: [[44.2,32.6],[47.2,32.4],[48.3,29.9],[45.5,30.2]],
+        w: "মেসোপটেমিয়ার একদম দক্ষিণে, নদীর মোহনার কাছে", wh: "খ্রি.পূ. ৪০০০–২০০০",
+        who: "নগররাষ্ট্রপ্রধান: পাতেশি", g: ["চাকা আবিষ্কার", "কিউনিফর্ম লিপি (V আকৃতি)", "গিলগামেশ মহাকাব্য"],
+        m: "সুমেরে চাকা ঘোরে, লেখা V-V-V (দক্ষিণে)" },
+      { k: "bab", parent: "mes", n: "ব্যাবিলনীয়", ic: "⚖️", c: "#d97706", lat: 32.5, lng: 44.4, zoom: 6.5, s: 2050, e: 539,
+        rivers: [
+          { name: "ইউফ্রেটিস নদী", coords: [[40.5,35.2],[42.5,33.8],[44.4,32.5],[45.8,31.5]] }
+        ],
+        places: [
+          { name: "ব্যাবিলন নগরী", lat: 32.54, lng: 44.42 }
+        ],
+        poly: [[42.2,34.2],[45.8,34.0],[46.2,31.8],[43.2,31.8]],
+        w: "মেসোপটেমিয়ার মাঝামাঝি, ইউফ্রেটিস তীরে", wh: "আনু. খ্রি.পূ. ২০৫০",
+        who: "সম্রাট হাম্মুরাবি", g: ["কোড অব হাম্মুরাবি (প্রথম পূর্ণাঙ্গ লিখিত আইন)", "চোখের বদলে চোখ নীতি"],
+        m: "হাম্মুরাবি = ইউফ্রেটিস তীরে আইন" },
+      { k: "ass", parent: "mes", n: "অ্যাসিরীয়", ic: "⚔️", c: "#dc2626", lat: 36.3, lng: 43.1, zoom: 6.5, s: 1100, e: 612,
+        rivers: [
+          { name: "টাইগ্রিস নদী", coords: [[40.2,37.8],[42.5,36.8],[43.1,36.3],[44.2,34.5]] }
+        ],
+        places: [
+          { name: "নিনেভে (রাজধানী)", lat: 36.36, lng: 43.15 },
+          { name: "আশুর", lat: 35.45, lng: 43.26 }
+        ],
+        poly: [[40.5,37.6],[44.8,37.4],[45.2,34.5],[41.0,34.8]],
+        w: "টাইগ্রিস তীরে, ব্যাবিলনের ২০০ মাইল উত্তরে", wh: "আনু. খ্রি.পূ. ১১০০–৬১২",
+        who: "সামরিক রাষ্ট্র", g: ["বৃত্ত ৩৬০° ভাগ", "অক্ষাংশ-দ্রাঘিমাংশ নির্ণয়", "গোলন্দাজ বাহিনী"],
+        m: "অ্যাসিরীয় = উত্তরে টাইগ্রিস তীরে অস্ত্র ও ৩৬০°" },
+      { k: "cal", parent: "mes", n: "ক্যালডীয়", ic: "🌌", c: "#7c3aed", lat: 31.8, lng: 45.6, zoom: 6.5, s: 626, e: 539,
+        rivers: [
+          { name: "নিম্ন ইউফ্রেটিস", coords: [[43.5,33.2],[44.4,32.5],[46.2,31.0],[47.8,30.2]] }
+        ],
+        places: [
+          { name: "নতুন ব্যাবিলন (ঝুলন্ত উদ্যান)", lat: 32.54, lng: 44.42 }
+        ],
+        poly: [[43.2,33.4],[47.0,33.2],[48.2,29.8],[44.4,30.4]],
+        w: "দক্ষিণ মেসোপটেমিয়া, পারস্য উপসাগরের কাছে", wh: "খ্রি.পূ. ৬২৬–৫৩৯",
+        who: "নেবুচাদনেজার (নতুন ব্যাবিলনীয়)", g: ["ব্যাবিলনের ঝুলন্ত উদ্যান", "সপ্তাহ ৭ দিনে বিভক্ত", "১২ রাশিচক্র"],
+        m: "ক্যালডীয় = নতুন ব্যাবিলন + ঝুলন্ত উদ্যান" },
+      { k: "egy", n: "মিশরীয়", ic: "🔺", c: "#ca8a04", lat: 26.8, lng: 31.2, zoom: 5.5, s: 4000, e: 330,
+        rivers: [
+          { name: "নীল নদ", coords: [[31.2,31.4],[31.3,29.8],[32.6,25.7],[32.9,24.0],[32.5,15.6]] }
+        ],
+        places: [
+          { name: "গিজা ও মেম্ফিস (পিরামিড)", lat: 29.98, lng: 31.13 },
+          { name: "থিবস", lat: 25.69, lng: 32.64 }
+        ],
+        poly: [[29.5,31.5],[32.5,31.4],[33.2,24.0],[30.5,24.0]],
+        w: "নীল নদের তীরে, উত্তর-পূর্ব আফ্রিকা", wh: "খ্রি.পূ. ৪০০০–৩৩০",
+        who: "প্রথম ফারাও: মেনেস", g: ["হায়ারোগ্লিফিক লিপি", "প্যাপিরাস কাগজ", "পিরামিড"],
+        m: "নীল নদ + পিরামিড + প্যাপিরাস" },
+      { k: "ind", n: "সিন্ধু", ic: "🏙️", c: "#16a34a", lat: 27.3, lng: 68.1, zoom: 5.5, s: 3500, e: 1500,
+        rivers: [
+          { name: "সিন্ধু নদ", coords: [[75.5,34.0],[72.5,31.5],[68.2,27.3],[67.4,24.1]] },
+          { name: "রাভী নদী", coords: [[75.0,32.2],[73.0,30.8],[71.8,30.5]] }
+        ],
+        places: [
+          { name: "হরপ্পা (রাভী তীরে)", lat: 30.63, lng: 72.86 },
+          { name: "মহেঞ্জোদারো (সিন্ধু তীরে)", lat: 27.32, lng: 68.14 }
+        ],
+        poly: [[71.0,32.5],[75.5,31.0],[72.0,24.5],[66.5,25.0]],
+        w: "সিন্ধু ও রাভী নদীর অববাহিকা", wh: "খ্রি.পূ. ৩৫০০–১৫০০",
+        who: "হরপ্পা ও মহেঞ্জোদারো", g: ["প্রথম পরিকল্পিত নগর", "পয়ঃনিষ্কাশন (ড্রেন) ব্যবস্থা", "বাটখারা ও স্কেল"],
+        m: "পরিকল্পিত শহর + ড্রেন" },
+      { k: "phe", n: "ফিনিশীয়", ic: "⛵", c: "#2563eb", lat: 33.9, lng: 35.6, zoom: 8.5, s: 2000, e: 600,
+        rivers: [
+          { name: "ভূমধ্যসাগর উপকূল", coords: [[35.8,35.5],[35.6,34.1],[35.2,33.2]] }
+        ],
+        places: [
+          { name: "বাইব্লোস ও টায়ার বন্দর", lat: 33.27, lng: 35.20 }
+        ],
+        poly: [[35.5,34.7],[36.3,34.7],[35.6,33.1],[35.0,33.1]],
+        w: "ভূমধ্যসাগরের পূর্ব তীরে (বর্তমান লেবানন)", wh: "খ্রি.পূ. ২০০০–৬০০",
+        who: "নাবিক ও বণিক জাতি", g: ["নাবিক ও জাহাজ নির্মাতা", "ধ্রুবতারা দেখে নৌচালনা", "২২ ব্যঞ্জনবর্ণের বর্ণমালা"],
+        m: "ফিনিশীয় = নাবিক = ২২ বর্ণমালা" },
+      { k: "per", n: "পারস্য", ic: "🦁", c: "#475569", lat: 32.4, lng: 53.6, zoom: 4.5, s: 550, e: 330,
+        places: [
+          { name: "পারসেপোলিস", lat: 29.93, lng: 52.89 },
+          { name: "সুসা", lat: 32.19, lng: 48.24 }
+        ],
+        poly: [[45.0,38.0],[60.5,37.5],[61.5,26.0],[50.0,27.0],[46.0,33.0]],
+        w: "ইরান মালভূমি", wh: "খ্রি.পূ. ৫৫০–৩৩০",
+        who: "সাইরাস, দারিয়ুস, জরথুস্ট্র", g: ["৫৩৯ খ্রি.পূ. ব্যাবিলন দখল", "দক্ষ প্রশাসন ও দিনপঞ্জি", "৩৩০ খ্রি.পূ. আলেকজান্ডার কর্তৃক বিজিত"],
+        m: "৫৩৯ ব্যাবিলন দখল → ৩৩০ আলেকজান্ডারের কাছে পতন" },
+      { k: "gre", grp: "later", n: "গ্রিক", ic: "🏛️", c: "#0d9488", lat: 38.0, lng: 23.7, zoom: 6.5, s: 800, e: 146,
+        places: [
+          { name: "এথেন্স", lat: 37.98, lng: 23.72 },
+          { name: "স্পার্টা", lat: 37.07, lng: 22.43 }
+        ],
+        poly: [[20.0,41.2],[26.5,41.0],[28.0,36.4],[21.5,36.4]],
+        w: "ভূমধ্যসাগর ও ঈজিয়ান সাগর তীরবর্তী গ্রিস", wh: "খ্রি.পূ. ৮ম–২য় শতক",
+        who: "হেরোডোটাস, হোমার, পেরিক্লিস", g: ["দর্শন ও যুক্তিবাদ", "হেলেনিক ও হেলেনিস্টিক সংস্কৃতি", "প্রথম গণতন্ত্র"],
+        m: "সক্রেটিস → প্লেটো → এরিস্টটল" },
+      { k: "rom", grp: "later", n: "রোমান", ic: "🦅", c: "#991b1b", lat: 41.9, lng: 12.5, zoom: 5.5, s: 753, e: 476,
+        rivers: [
+          { name: "টাইবার নদী", coords: [[12.1,43.8],[12.5,42.5],[12.48,41.9],[12.2,41.7]] }
+        ],
+        places: [
+          { name: "রোম নগরী", lat: 41.90, lng: 12.49 }
+        ],
+        poly: [[7.5,45.5],[14.0,45.5],[17.5,38.0],[12.0,38.0]],
+        w: "ইতালির টাইবার নদীর তীরে", wh: "খ্রি.পূ. ৮ম–৫ম শতক",
+        who: "জুলিয়াস সিজার, অগাস্টাস সিজার", g: ["সবচেয়ে বড় অবদান: আইন", "১২টি ব্রোঞ্জপাতে খোদাই করা আইন"],
+        m: "রোম = আইন + টাইবার" },
+      { k: "chi", grp: "later", n: "চীনা", ic: "🐉", c: "#dc2626", lat: 35.8, lng: 104.1, zoom: 4.5, s: 1300, e: 220,
+        rivers: [
+          { name: "হোয়াংহো (পীত নদী)", coords: [[98.0,35.0],[108.0,40.5],[113.5,34.8],[118.5,37.5]] },
+          { name: "ইয়াংসিকিয়াং নদী", coords: [[96.0,33.0],[106.5,29.5],[114.3,30.6],[121.5,31.2]] }
+        ],
+        places: [
+          { name: "মহাপ্রাচীর অঞ্চল", lat: 40.43, lng: 116.57 }
+        ],
+        poly: [[102.0,41.0],[121.0,41.0],[118.0,24.0],[101.0,25.0]],
+        w: "হোয়াংহো ও ইয়াংসিকিয়াং নদীর তীরে", wh: "খ্রি.পূ. ১৩০০ থেকে",
+        who: "শাং রাজবংশ, লাওৎসে, কনফুসিয়াস", g: ["ঘুড়ি ও কাগজ", "মহাপ্রাচীর", "কনফুসীয় দর্শন"],
+        m: "ঘুড়ি + মহাপ্রাচীর + কনফুসিয়াস" },
+      { k: "soc", grp: "ph", n: "সক্রেটিস", ic: "🧓", c: "#475569", lat: 37.98, lng: 23.72, zoom: 7.5,
+        places: [{ name: "এথেন্স (গ্রিস)", lat: 37.98, lng: 23.72 }],
+        w: "এথেন্স, গ্রিস", wh: "৪৭০–৩৯৯ খ্রি.পূ.", who: "ছাত্র: প্লেটো, জেনোফেন",
+        g: ["প্রশ্নোত্তর পদ্ধতিতে মিথ ভেঙে যুক্তির চর্চা", "উক্তি: নিজেকে জানো"], m: "সক্রেটিস → প্লেটো → এরিস্টটল" },
+      { k: "pla", grp: "ph", n: "প্লেটো", ic: "🏫", c: "#0f766e", lat: 37.99, lng: 23.70, zoom: 7.5,
+        places: [{ name: "এথেন্স Academy", lat: 37.99, lng: 23.70 }],
+        w: "এথেন্স, গ্রিস", wh: "৪২৭–৩৪৭ খ্রি.পূ.", who: "গুরু: সক্রেটিস; ছাত্র: এরিস্টটল",
+        g: ["এথেন্সে ‘Academy’", "গ্রন্থ: Republic (আদর্শ রাষ্ট্র)"], m: "প্লেটো = Academy + Republic" },
+      { k: "ari", grp: "ph", n: "এরিস্টটল", ic: "🔬", c: "#059669", lat: 38.01, lng: 23.75, zoom: 7.5,
+        places: [{ name: "লাইসিয়াম (এথেন্স)", lat: 38.01, lng: 23.75 }],
+        w: "গ্রিস", wh: "৩৮৪–৩২২ খ্রি.পূ.", who: "গুরু: প্লেটো; ছাত্র: আলেকজান্ডার",
+        g: ["রাষ্ট্রবিজ্ঞান, প্রাণিবিজ্ঞান ও যুক্তিবিদ্যার জনক", "প্রতিষ্ঠান: লাইসিয়াম", "গ্রন্থ: Politics"], m: "এরিস্টটল = লাইসিয়াম + যুক্তি ও বিজ্ঞান" },
+      { k: "ale", grp: "ph", n: "আলেকজান্ডার", ic: "🐎", c: "#ea580c", lat: 40.6, lng: 22.9, zoom: 4.5,
+        places: [
+          { name: "ম্যাসিডোনিয়া", lat: 40.6, lng: 22.9 },
+          { name: "আলেকজান্দ্রিয়া", lat: 31.2, lng: 29.9 },
+          { name: "সিন্ধু অভিযান সীমা", lat: 32.5, lng: 73.5 }
+        ],
+        poly: [[21.0,41.5],[35.0,38.0],[31.0,31.0],[52.0,32.0],[71.0,34.0],[67.0,27.0],[48.0,29.0]],
+        w: "ম্যাসিডোনিয়া থেকে পারস্য ও সিন্ধু পর্যন্ত", wh: "৩৫৬–৩২৩ খ্রি.পূ.", who: "গুরু: এরিস্টটল",
+        g: ["৩৩০ খ্রি.পূ. পারস্য জয়", "হেলেনিস্টিক সভ্যতার সূচনা", "৩২৭ খ্রি.পূ. ভারত অভিযান"], m: "৩৩০ পারস্য → ৩২৭ ভারত → ৩২৩ মৃত্যু" }
+    ];
+
+    const RELATIONS = [
+      { id: "r1", titleBn: "মেসোপটেমীয়: একক জাতি নয়, একটি ছাতা-অঞ্চল", items: ["মেসোপটেমীয়", "সুমেরীয়", "ব্যাবিলনীয়", "অ্যাসিরীয়", "ক্যালডীয়"], keys: ["mes","sum","bab","ass","cal"], category: "umbrella_relation", detailBn: "গ্রিক ভাষায় মেসোপটেমিয়া অর্থ 'দুই নদীর মধ্যবর্তী ভূমি'। এর ভেতরে ৪টি ধাপ—সুমেরীয়, ব্যাবিলনীয়, অ্যাসিরীয় ও ক্যালডীয়। মিশরীয়, সিন্ধু ও ফিনিশীয় এর অংশ নয়।", shortTipBn: "ছাতা-নাম: মেসোপটেমিয়া | ৪ সন্তান: সু → ব্যা → অ্যা → ক্যা" },
+      { id: "r2", titleBn: "ক্যালডীয় বনাম ব্যাবিলনীয় সম্পর্ক", items: ["ব্যাবিলনীয়", "ক্যালডীয়"], keys: ["bab","cal"], category: "umbrella_relation", detailBn: "ক্যালডীয় সভ্যতাকে 'নতুন ব্যাবিলনীয় সভ্যতা' বলা হলেও এটি পুরনো ব্যাবিলনীয় সভ্যতার ভেতরের অংশ নয়; বরং অ্যাসিরীয়দের পতনের পর মেসোপটেমিয়ার সর্বশেষ ধাপ।", shortTipBn: "ক্যালডীয় = নতুন ব্যাবিলন (মেসোপটেমিয়ার ৪র্থ ধাপ)" },
+      { id: "r3", titleBn: "মেসোপটেমিয়ার উত্তর-দক্ষিণ-মাঝের মানচিত্র", items: ["সুমেরীয়", "ব্যাবিলনীয়", "অ্যাসিরীয়", "ক্যালডীয়"], keys: ["sum","bab","ass","cal"], category: "geography_direction", detailBn: "একদম দক্ষিণে (মোহনার কাছে) সুমেরীয়; মাঝামাঝি ইউফ্রেটিস তীরে ব্যাবিলনীয়; ২০০ মাইল উত্তরে টাইগ্রিস তীরে অ্যাসিরীয়; এবং পুনরায় দক্ষিণে পারস্য উপসাগরের কাছে ক্যালডীয়।", shortTipBn: "দক্ষিণ: সুমের ও ক্যালডীয় | মাঝে: ব্যাবিলন | উত্তর: অ্যাসিরীয়" },
+      { id: "r4", titleBn: "ক্ষমতার ধারাবাহিকতা (খ্রি.পূ. ৫০০০ – ৩৩০)", items: ["সুমেরীয়", "ব্যাবিলনীয়", "অ্যাসিরীয়", "ক্যালডীয়", "পারস্য", "গ্রিক"], keys: ["sum","bab","ass","cal","per","gre"], category: "timeline_order", detailBn: "সুমেরীয় → ব্যাবিলনীয় → অ্যাসিরীয় (৬১২ খ্রি.পূ. পতন) → ক্যালডীয় → ৫৩৯ খ্রি.পূ. পারস্যের ব্যাবিলন দখল → ৩৩০ খ্রি.পূ. আলেকজান্ডারের পারস্য জয়।", shortTipBn: "৬১২ অ্যাসিরিয়া পতন → ৫৩৯ পারস্য → ৩৩০ গ্রিক" },
+      { id: "r5", titleBn: "প্রাচীন নদীতীরবর্তী ৩ সমসাময়িক সভ্যতা", items: ["সুমেরীয়", "মিশরীয়", "সিন্ধু"], keys: ["sum","egy","ind"], category: "contemporary_compare", detailBn: "খ্রি.পূ. ৩৫০০–২০০০ অব্দে এরা সমসাময়িক ছিল। সুমেরে চাকা ও কিউনিফর্ম, মিশরে পিরামিড ও হায়ারোগ্লিফিক, সিন্ধুতে পরিকল্পিত নগর ও ড্রেন ব্যবস্থা।", shortTipBn: "সুমের (চাকা) vs মিশর (পিরামিড) vs সিন্ধু (ড্রেন)" },
+      { id: "r6", titleBn: "গ্রিক সভ্যতা, সক্রেটিস ও অ্যারিস্টটল", items: ["গ্রিক", "সক্রেটিস", "অ্যারিস্টটল", "আলেকজান্ডার"], keys: ["gre","soc","ari","ale"], category: "thinker_connection", detailBn: "সক্রেটিস প্রশ্নোত্তরের মাধ্যমে মিথ ভেঙে যুক্তিবাদ আনেন। অ্যারিস্টটল বিজ্ঞান ও রাষ্ট্রচিন্তাকে সুশৃঙ্খল করেন। তার ছাত্র আলেকজান্ডার পারস্য জয় করলে গ্রিক ও প্রাচ্য জ্ঞানের মিলনে হেলেনিস্টিক সভ্যতা গড়ে ওঠে।", shortTipBn: "সক্রেটিস → প্লেটো → অ্যারিস্টটল → আলেকজান্ডার" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    let isAllTime = true;
+    const seenSet = new Set(JSON.parse(localStorage.getItem("civ_seen_v5") || "[]"));
+
+    let isBaseMapMounted = false;
+    let isBaseMapConfigured = false;
+
+    function executeBaseMapPackage(pkgObj) {
+      if (isBaseMapMounted || !pkgObj || !pkgObj.dom || !pkgObj.js) return;
+      isBaseMapMounted = true;
+
+      if (pkgObj.css) {
+        const st = document.createElement("style");
+        st.textContent = pkgObj.css;
+        document.head.appendChild(st);
+      }
+
+      $("baseMapMount").innerHTML = pkgObj.dom;
+
+      try {
+        const runner = new Function(pkgObj.js);
+        runner();
+      } catch (err) {
+        isBaseMapMounted = false;
+        console.error("BaseMap execution error:", err);
+        $("baseMapMount").innerHTML = '<div class="map-loader-msg">⚠️ ম্যাপ ইঞ্জিন রান এরর: ' + err.message + '</div>';
+        return;
+      }
+
+      if (window.BaseMapEngine) {
+        onBaseMapInitialized();
+      }
+    }
+
+    function onBaseMapInitialized() {
+      if (isBaseMapConfigured || !window.BaseMapEngine) return;
+      isBaseMapConfigured = true;
+      window.BaseMapEngine.setPreset({
+        continents: false,
+        oceans: true,
+        rivers: true,
+        straits: false,
+        mountains: false,
+        tropics: false
+      });
+      window.BaseMapEngine.renderLayer(D, (k) => sel(k, true));
+      if (pendingSelectedKey) {
+        const pd = D.find(x => x.k === pendingSelectedKey);
+        if (pd) {
+          const umb = pd.parent ? D.find(x => x.k === pd.parent) : null;
+          window.BaseMapEngine.focusItem(pd, umb);
+          highlightCivGeography(pd);
+        }
+      }
+    }
+
+    window.addEventListener("BaseMapReady", function (e) {
+      if (e.detail && e.detail.key === REQUIRED_BASE_MAP_KEY) {
+        onBaseMapInitialized();
+      }
+    });
+
+    function parseAndMountPackage(rawContent, cacheKey, alreadyMounted) {
+      if (!rawContent) return false;
+      let pkgObj = null;
+      try {
+        pkgObj = typeof rawContent === "string" ? JSON.parse(rawContent) : rawContent;
+      } catch (e) {
+        return false;
+      }
+      if (!pkgObj || pkgObj.key !== REQUIRED_BASE_MAP_KEY || !pkgObj.dom || !pkgObj.js) {
+        return false;
+      }
+      try { localStorage.setItem(cacheKey, JSON.stringify(pkgObj)); } catch (ce) {}
+      if (!alreadyMounted) {
+        executeBaseMapPackage(pkgObj);
+      }
+      return true;
+    }
+
+    // Auto-fetch INTL_WORLD_BASE_MAP_V1_data.json from Google Drive (0.05s from local cache, ~0.2s from Drive)
+    function loadBaseMapFromDrive() {
+      const CACHE_KEY = "cached_map_v4_" + REQUIRED_BASE_MAP_KEY;
+      let mountedFromCache = false;
+      try {
+        const cachedRaw = localStorage.getItem(CACHE_KEY);
+        if (cachedRaw) {
+          const parsedCache = JSON.parse(cachedRaw);
+          if (parsedCache && parsedCache.key === REQUIRED_BASE_MAP_KEY && parsedCache.dom && parsedCache.js) {
+            mountedFromCache = true;
+            executeBaseMapPackage(parsedCache);
+          }
+        }
+      } catch (e) {
+        try { localStorage.removeItem(CACHE_KEY); } catch (re) {}
+      }
+
+      // 1) Primary: Load from dedicated central /maps/ folder (GitHub Pages / local modular setup)
+      const CENTRAL_MAP_URL = "../maps/INTL_WORLD_BASE_MAP_V1_data.json?v=" + Date.now();
+      fetch(CENTRAL_MAP_URL)
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(rawJson => {
+          if (parseAndMountPackage(rawJson, CACHE_KEY, mountedFromCache)) return;
+          throw new Error("Invalid map package format");
+        })
+        .catch(() => {
+          // 2) Fallback: Google Apps Script Drive loader
+          if (window.google && window.google.script && window.google.script.run) {
+            google.script.run
+              .withSuccessHandler(function (rawSingle) {
+                if (parseAndMountPackage(rawSingle, CACHE_KEY, mountedFromCache)) return;
+                if (!mountedFromCache) {
+                  $("mapLoaderStatus").innerHTML = "⚠️ সেন্ট্রাল ম্যাপ লোড করা যায়নি।";
+                }
+              })
+              .loadDriveState(REQUIRED_BASE_MAP_KEY);
+          } else if (!mountedFromCache) {
+            $("mapLoaderStatus").innerHTML =
+              "⚠️ <b>maps/INTL_WORLD_BASE_MAP_V1_data.json</b> ফাইলটি পাওয়া যায়নি।";
+          }
+        });
+    }
+
+    // Build Tiles
+    D.forEach((d) => {
+      if (d.grp && !(window.seenG = window.seenG || {})[d.grp]) {
+        seenG[d.grp] = 1;
+        const h = document.createElement("div");
+        h.className = "grp";
+        h.textContent = d.grp === "ph" ? "🧠 দার্শনিক ও ব্যক্তিত্ব" : "🌐 অন্যান্য সভ্যতা";
+        $("tiles").appendChild(h);
+      }
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tile"; b.id = "t" + d.k;
+      b.innerHTML = `<div style="font-size:1.35rem">${d.ic}</div>${d.n}`;
+      b.style.borderColor = d.c;
+      if (d.k === "mes") b.style.gridColumn = "1/-1";
+      b.addEventListener("click", function () { sel(d.k, false); });
+      $("tiles").appendChild(b);
+    });
+
+    function updateProgress() {
+      $("masteryTxt").textContent = `অগ্রগতি: ${seenSet.size}/${D.length}`;
+      $("masteryFill").style.width = `${Math.round((seenSet.size / D.length) * 100)}%`;
+      localStorage.setItem("civ_seen_v5", JSON.stringify([...seenSet]));
+      D.forEach((d) => { const el = $("t" + d.k); if (el) el.classList.toggle("seen", seenSet.has(d.k)); });
+      if (window.google && window.google.script && window.google.script.run) {
+        try {
+          window.google.script.run.saveDriveState("world_civ", JSON.stringify({
+            theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+            seen: [...seenSet]
+          }));
+        } catch (e) {}
+      }
+    }
+
+    function openCardBack(d) {
+      seenSet.add(d.k);
+      updateProgress();
+      $("panel").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+          <b style="font-size:1.2rem;color:${d.c}">${d.ic} ${d.n}${d.grp === 'ph' ? '' : ' সভ্যতা'}</b>
+          <span style="font-size:0.8rem;font-weight:700">${d.wh}</span>
+        </div>
+        <div class="sec">📍 <b>অবস্থান:</b> ${d.w}</div>
+        <div class="sec">👤 <b>পরিচিতি:</b> ${d.who}</div>
+        <div class="sec">${d.g.map(x => `<div class="gift">${x}</div>`).join("")}</div>
+        <div class="mn">🧠 ${d.m}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" onclick="sel('${d.k}', false)">↺ লুকান</button>
+          <button class="btn" type="button" onclick="jumpToCompare('${d.k}')">⚖️ তুলনা</button>
+        </div>`;
+    }
+
+    let pendingSelectedKey = null;
+
+    function highlightCivGeography(d) {
+      const gRoot = document.getElementById("mapRoot");
+      if (!gRoot || !window.BaseMapEngine) return;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      let gGeo = document.getElementById("civGeoHighlightLayer");
+      if (!gGeo) {
+        gGeo = document.createElementNS(SVG_NS, "g");
+        gGeo.setAttribute("id", "civGeoHighlightLayer");
+        const pinsLayer = document.getElementById("layerTopicPins");
+        if (pinsLayer) gRoot.insertBefore(gGeo, pinsLayer);
+        else gRoot.appendChild(gGeo);
+      }
+      gGeo.innerHTML = "";
+      if (!d) return;
+
+      const project = window.BaseMapEngine.project;
+      const coordsToPath = window.BaseMapEngine.coordsToPath;
+
+      // River highlight path + interactive river symbol marker (text appears only on click/hover)
+      if (Array.isArray(d.rivers)) {
+        d.rivers.forEach(rv => {
+          const p = document.createElementNS(SVG_NS, "path");
+          p.setAttribute("class", "civ-highlight-river");
+          p.setAttribute("d", coordsToPath(rv.coords, false));
+          gGeo.appendChild(p);
+
+          const mid = rv.coords[Math.floor(rv.coords.length / 2)];
+          const [mx, my] = project(mid[0], mid[1]);
+          const rMarker = document.createElementNS(SVG_NS, "circle");
+          rMarker.setAttribute("cx", mx.toFixed(1));
+          rMarker.setAttribute("cy", my.toFixed(1));
+          rMarker.setAttribute("r", "5.5");
+          rMarker.setAttribute("fill", "#0284c7");
+          rMarker.setAttribute("stroke", "#ffffff");
+          rMarker.setAttribute("stroke-width", "1.6");
+          rMarker.style.cursor = "pointer";
+          const tip = "🌊 নদী: " + rv.name + " (" + d.n + ")";
+          const tNode = document.createElementNS(SVG_NS, "title");
+          tNode.textContent = tip;
+          rMarker.appendChild(tNode);
+          rMarker.addEventListener("mouseenter", () => window.BaseMapEngine.showCallout(tip, "#0284c7"));
+          rMarker.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            window.BaseMapEngine.showCallout(tip, "#0284c7");
+          });
+          gGeo.appendChild(rMarker);
+        });
+      }
+
+      // Historic place symbol marker (text appears only on click/hover, no permanent text clutter on map)
+      if (Array.isArray(d.places)) {
+        d.places.forEach(pl => {
+          const [px, py] = project(pl.lng, pl.lat);
+          const dot = document.createElementNS(SVG_NS, "circle");
+          dot.setAttribute("class", "civ-place-dot");
+          dot.setAttribute("cx", px.toFixed(1));
+          dot.setAttribute("cy", py.toFixed(1));
+          dot.setAttribute("r", "5.2");
+          dot.style.cursor = "pointer";
+          const tip = "📍 স্থান: " + pl.name + " (" + d.n + ")";
+          const tNode = document.createElementNS(SVG_NS, "title");
+          tNode.textContent = tip;
+          dot.appendChild(tNode);
+          dot.addEventListener("mouseenter", () => window.BaseMapEngine.showCallout(tip, "#dc2626"));
+          dot.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            window.BaseMapEngine.showCallout(tip, "#dc2626");
+          });
+          gGeo.appendChild(dot);
+        });
+      }
+    }
+
+    function sel(k, autoReveal = false) {
+      const d = D.find(x => x.k === k);
+      if (!d) return;
+      pendingSelectedKey = k;
+      tab(2);
+      document.querySelectorAll(".tile").forEach(t => t.classList.toggle("on", t.id === "t" + k));
+
+      const umbrella = d.parent ? D.find(x => x.k === d.parent) : null;
+      if (window.BaseMapEngine) {
+        try {
+          window.BaseMapEngine.focusItem(d, umbrella);
+          highlightCivGeography(d);
+        } catch (err) {
+          console.error("Map focus error:", err);
+        }
+      }
+
+      const p = $("panel");
+      p.style.borderColor = d.c;
+      p.style.setProperty("--c", d.c);
+      if (autoReveal) openCardBack(d);
+      else {
+        p.innerHTML = `<div class="front" id="fr"><div class="ic">${d.ic}</div><b style="font-size:1.25rem;color:${d.c}">${d.n}</b><div>এদের প্রধান অবদান কী? 🤔 <br><small>(ভেবে ট্যাপ করুন)</small></div></div>`;
+        $("fr").onclick = () => openCardBack(d);
+      }
+    }
+
+    function applyYearFilter(y, showAll) {
+      isAllTime = Boolean(showAll);
+      $("sld").value = y;
+      $("yr").textContent = isAllTime ? "সব সময়" : ("খ্রি.পূ. " + y);
+      const stripHtml = [];
+      const activeKeys = new Set();
+      const timed = D.filter(d => d.s != null && d.e != null);
+      timed.forEach(d => {
+        const ok = isAllTime || (y <= d.s && y >= d.e);
+        if (ok) activeKeys.add(d.k);
+        if ($("t" + d.k)) $("t" + d.k).classList.toggle("dim", !ok);
+        stripHtml.push(`<button type="button" class="civ-pill ${ok ? "active" : ""}" style="${ok ? `border-color:${d.c}` : "opacity:0.45"}" onclick="sel('${d.k}', true)">${d.ic} ${d.n}</button>`);
+      });
+      $("activeCivsStrip").innerHTML = stripHtml.join("");
+      if (window.BaseMapEngine && typeof window.BaseMapEngine.setTimelineHighlight === "function") {
+        highlightCivGeography(null);
+        window.BaseMapEngine.setTimelineHighlight(activeKeys, isAllTime);
+      }
+    }
+
+    function nudgeYear(delta) {
+      const step = Number($("stepSelect").value) || 10;
+      let curY = isAllTime ? 5000 : Number($("sld").value);
+      curY = Math.max(300, Math.min(5000, curY + delta * step));
+      applyYearFilter(curY, false);
+    }
+
+    $("sld").oninput = e => applyYearFilter(Number(e.target.value), false);
+    $("stepMinusBtn").onclick = () => nudgeYear(-1);
+    $("stepPlusBtn").onclick = () => nudgeYear(1);
+    $("all").onclick = () => { pendingSelectedKey = null; applyYearFilter(5000, true); highlightCivGeography(null); if (window.BaseMapEngine) window.BaseMapEngine.focusItem(null, null); };
+
+    function tab(i) {
+      [1, 2, 3].forEach(n => {
+        $("v" + n).style.display = i === n ? "" : "none";
+        $("tb" + n).classList.toggle("active", i === n);
+      });
+    }
+    $("tb1").onclick = () => tab(1);
+    $("tb2").onclick = () => tab(2);
+    $("tb3").onclick = () => tab(3);
+
+    if (localStorage.getItem("civ_theme") === "dark") document.documentElement.classList.add("dark");
+    $("themeToggleBtn").onclick = () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("civ_theme", dark ? "dark" : "light");
+      updateProgress();
+    };
+
+    // Compare
+    const civOnly = D.filter(d => d.grp !== "ph");
+    function initCompare() {
+      const opts = civOnly.map(d => `<option value="${d.k}">${d.ic} ${d.n}</option>`).join("");
+      $("cmpA").innerHTML = opts; $("cmpB").innerHTML = opts;
+      $("cmpA").value = "sum"; $("cmpB").value = "egy";
+      renderCompare();
+    }
+    function renderCompare() {
+      const a = D.find(d => d.k === $("cmpA").value) || civOnly[0];
+      const b = D.find(d => d.k === $("cmpB").value) || civOnly[1];
+      $("cmpTable").innerHTML = `
+        <thead><tr><th>তুলনা</th><th style="color:${a.c}">${a.ic} ${a.n}</th><th style="color:${b.c}">${b.ic} ${b.n}</th></tr></thead>
+        <tbody>
+          <tr><td><b>অবস্থান</b></td><td>${a.w}</td><td>${b.w}</td></tr>
+          <tr><td><b>সময়কাল</b></td><td>${a.wh}</td><td>${b.wh}</td></tr>
+          <tr><td><b>প্রধান অবদান</b></td><td>${a.g.join(" • ")}</td><td>${b.g.join(" • ")}</td></tr>
+          <tr><td><b>সূত্র</b></td><td>🧠 ${a.m}</td><td>🧠 ${b.m}</td></tr>
+        </tbody>`;
+    }
+    $("cmpA").onchange = renderCompare; $("cmpB").onchange = renderCompare;
+    window.jumpToCompare = k => { $("cmpA").value = k; renderCompare(); tab(3); };
+
+    // Relations
+    function renderRelations(cat = "all") {
+      const list = cat === "all" ? RELATIONS : RELATIONS.filter(r => r.category === cat);
+      $("relList").innerHTML = list.map(r => `
+        <div class="rel-card">
+          <div style="font-weight:800">${r.titleBn}</div>
+          <div class="rel-tags">${r.items.map((it, idx) => `<span class="rel-tag" onclick="sel('${r.keys[idx]}', true)">📍 ${it}</span>`).join("")}</div>
+          <div style="font-size:0.88rem">${r.detailBn}</div>
+          <div class="rel-tip">💡 ${r.shortTipBn}</div>
+        </div>`).join("");
+    }
+    $("relFilters").querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        $("relFilters").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderRelations(btn.getAttribute("data-cat"));
+      };
+    });
+
+    // Quiz
+    const QUIZ_QS = [
+      { q: "‘মেসোপটেমিয়া’ শব্দটির অর্থ কী এবং এর ভেতরে কোন সভ্যতাগুলো অন্তর্ভুক্ত?", opts: ["দুই নদীর মধ্যবর্তী ভূমি • সুমেরীয়, ব্যাবিলনীয়, অ্যাসিরীয়, ক্যালডীয়", "নদীর মোহনা • মিশরীয়, সিন্ধু, ফিনিশীয়", "পাহাড়ি ভূমি • পারস্য ও গ্রিক", "কালো মাটির দেশ • মিশরীয় ও হিব্রু"], ans: 0, tip: "মেসোপটেমিয়া একটি ছাতা-নাম; মিশর, সিন্ধু ও ফিনিশীয় এর ভেতরের অংশ নয়।" },
+      { q: "মেসোপটেমিয়ার ভৌগোলিক অবস্থানে একদম উত্তরে (টাইগ্রিস তীরে) কোন সভ্যতা গড়ে উঠেছিল?", opts: ["সুমেরীয়", "ব্যাবিলনীয়", "অ্যাসিরীয়", "ক্যালডীয়"], ans: 2, tip: "দক্ষিণে সুমের ও ক্যালডীয়, মাঝে ব্যাবিলন, আর ২০০ মাইল উত্তরে টাইগ্রিস তীরে অ্যাসিরীয়।" },
+      { q: "‘কোড অব হাম্মুরাবি’ (প্রথম পূর্ণাঙ্গ লিখিত আইন) কোন সভ্যতার অবদান?", opts: ["সুমেরীয় সভ্যতা", "ব্যাবিলনীয় সভ্যতা", "অ্যাসিরীয় সভ্যতা", "ফিনিশীয় সভ্যতা"], ans: 1, tip: "ব্যাবিলনের শাসক হাম্মুরাবি লিখিত আইন সংকলন করেন।" }
+    ];
+    let qIdx = 0, qScore = 0, qTotal = 0, qLocked = false;
+    function renderQuiz() {
+      qLocked = false;
+      const item = QUIZ_QS[qIdx % QUIZ_QS.length];
+      $("qPromptTxt").textContent = `প্রশ্ন ${qIdx + 1}: ${item.q}`;
+      $("qFeedbackTxt").textContent = "";
+      $("qScoreTxt").textContent = `স্কোর: ${qScore}/${qTotal}`;
+      const grid = $("qOptsGrid");
+      grid.innerHTML = item.opts.map((o, i) => `<button type="button" class="q-opt" data-i="${i}">${o}</button>`).join("");
+      grid.querySelectorAll(".q-opt").forEach(btn => {
+        btn.onclick = () => {
+          if (qLocked) return; qLocked = true; qTotal++;
+          const pick = Number(btn.getAttribute("data-i")), ok = pick === item.ans;
+          if (ok) qScore++;
+          grid.querySelectorAll(".q-opt").forEach((b, j) => {
+            if (j === item.ans) b.classList.add("ok");
+            else if (j === pick && !ok) b.classList.add("bad");
+          });
+          $("qScoreTxt").textContent = `স্কোর: ${qScore}/${qTotal}`;
+          $("qFeedbackTxt").textContent = (ok ? "✅ সঠিক! " : "❌ ভুল! ") + item.tip;
+        };
+      });
+    }
+    $("quizToggleBtn").onclick = () => {
+      const box = $("quizBox"), open = box.style.display === "none";
+      box.style.display = open ? "" : "none";
+      $("quizToggleBtn").classList.toggle("active", open);
+      if (open) box.scrollIntoView({ behavior: "smooth" });
+    };
+    $("qNextBtn").onclick = () => { qIdx++; renderQuiz(); };
+
+    // Google Apps Script State Load
+    (function setupGas() {
+      if (window.google && window.google.script && window.google.script.run) {
+        try {
+          window.google.script.run.withSuccessHandler(raw => {
+            if (!raw) return;
+            const p = JSON.parse(raw);
+            if (p.theme === "dark") document.documentElement.classList.add("dark");
+            if (Array.isArray(p.seen)) { p.seen.forEach(k => seenSet.add(k)); updateProgress(); }
+          }).loadDriveState("world_civ");
+        } catch (e) {}
+      }
+    })();
+
+    // Initialize App & Load Base Map from Drive
+    applyYearFilter(5000, true);
+    initCompare();
+    renderRelations("all");
+    renderQuiz();
+    updateProgress();
+    loadBaseMapFromDrive();
+  </script>
+</body>
+</html>

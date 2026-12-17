@@ -1,0 +1,6 @@
+{
+  "centralMapKey": "INTL_WORLD_BASE_MAP_V1",
+  "centralMapFile": "maps/INTL_WORLD_BASE_MAP_V1_data.json",
+  "centralViewer": "maps/central-map.html",
+  "extraLayers": []
+}
