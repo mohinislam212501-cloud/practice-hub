@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>স্টাডি হাব — অটো-ডিটেক্ট ও স্মার্ট ড্যাশবোর্ড</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #e11d48;
+    --border: #e2e8f0;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(125deg, #1e1b4b 0%, #3730a3 50%, #4f46e5 100%);
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: 0 4px 20px rgba(30, 27, 75, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+  }
+  .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  .brand p { margin: 0; font-size: 0.85rem; opacity: 0.88; }
+  .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .badge.online { background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: #d1fae5; }
+  .badge.online::before { content: ""; width: 7px; height: 7px; background: #34d399; border-radius: 50%; }
+  .badge.offline { background: rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.5); color: #fef3c7; }
+  .btn-sync, .btn-copy-top {
+    background: #fff;
+    color: #312e81;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-sync:hover, .btn-copy-top:hover { background: #e0e7ff; transform: translateY(-1px); }
+
+  .container {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 20px 40px;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+  }
+  .section-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cat-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.18s ease;
+  }
+  .cat-btn:hover { transform: translateX(3px); }
+  .cat-btn.active { box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 0 0 2px currentColor; }
+  .cat-count {
+    font-size: 0.8rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.85);
+    font-weight: 700;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent, var(--primary));
+  }
+  .stat.s-blue { --accent: #3b82f6; }
+  .stat.s-purple { --accent: #8b5cf6; }
+  .stat.s-green { --accent: #10b981; }
+  .stat .label { font-size: 0.88rem; color: var(--muted); }
+  .stat .value { font-size: 1.65rem; font-weight: 700; margin-top: 2px; color: #0f172a; }
+
+  .session-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #be123c; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-outline { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-mini-copy {
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-mini-copy:hover { background: #e0e7ff; }
+
+  .sub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .file-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.15s ease;
+  }
+  .file-card:hover { background: #eef2ff; border-color: #a5b4fc; }
+  .file-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .file-title { font-weight: 700; font-size: 0.96rem; color: var(--text); }
+  .file-path { font-size: 0.76rem; color: var(--muted); word-break: break-all; margin-top: 2px; }
+  .tag {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .file-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 8px;
+  }
+
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .word-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #f43f5e;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin: 4px 4px 0 0;
+  }
+  .map-box {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fcd34d;
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--muted);
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+
+  /* Fullscreen Workspace */
+  .focus-wrap {
+    max-width: 1280px;
+    margin: 18px auto 36px;
+    padding: 0 16px;
+  }
+  .focus-topbar {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .focus-body {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    min-height: calc(100vh - 180px);
+  }
+  .focus-iframe {
+    width: 100%;
+    height: calc(100vh - 210px);
+    min-height: 540px;
+    border: none;
+    border-radius: 12px;
+    display: block;
+    background: #ffffff;
+  }
+  .toast-msg {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.25);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div>
+        <h1 id="appTitle">হাইব্রিড স্টাডি হাব</h1>
+        <p id="appSubtitle">অটো-ডিটেক্ট ফাইল সিস্টেম • যেকোনো নামে ফাইল রাখলেও চলবে</p>
+      </div>
+    </div>
+    <div class="status-row">
+      <button class="btn-copy-top" onclick="copyText(window.location.href, 'সাইট লিংক কপি হয়েছে!')">📋 লিংক কপি</button>
+      <span id="netBadge" class="badge online">অনলাইন</span>
+      <span id="syncBadge" class="badge">পেন্ডিং: 0</span>
+      <button class="btn-sync" onclick="autoScanRepoFiles(true)">↻ ফাইল স্ক্যান</button>
+    </div>
+  </div>
+</header>
+
+<div id="dashboardView" class="container">
+  <aside>
+    <div class="card">
+      <h2 class="section-title">📂 বিষয়সমূহ</h2>
+      <div id="categoryList">লোড হচ্ছে...</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="stats-grid">
+      <div class="stat s-blue">
+        <div class="label">আজকের মোট পড়াশোনা</div>
+        <div class="value" id="todayMinutes">0.0 মিনিট</div>
+      </div>
+      <div class="stat s-purple">
+        <div class="label">চলমান সেশন সময়</div>
+        <div class="value" id="sessionTimer">00:00</div>
+      </div>
+      <div class="stat s-green">
+        <div class="label">মোট প্র্যাকটিস সম্পন্ন</div>
+        <div class="value" id="practiceCount">0</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="session-bar">
+        <div>
+          <strong style="font-size:1.05rem;">⏱️ স্টাডি সেশন টাইমার</strong>
+          <div style="font-size:0.85rem;color:var(--muted);">পড়াশোনা শেষে 'শেষ ও সিঙ্ক করুন' চাপলে আজকের সময় সেভ হবে।</div>
+        </div>
+        <div class="toolbar">
+          <button id="startBtn" class="btn btn-primary" onclick="startSession()">▶ শুরু করুন</button>
+          <button id="stopBtn" class="btn btn-danger" onclick="stopSession()" disabled>■ শেষ ও সিঙ্ক করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span id="panelTitle">বিষয় নির্বাচন করুন</span>
+        <span id="autoDetectStatus" style="font-size:0.78rem;color:var(--success);font-weight:700;"></span>
+      </div>
+      <div id="subItemList" class="sub-grid"></div>
+      <div id="contentViewer" class="empty-state">
+        যেকোনো অধ্যায় বা ম্যাপে ক্লিক করলে সেটি পুরো স্ক্রিনে ওপেন হবে। প্রতিটি ফাইলের নিচে থাকা কপি বাটনে চাপলেই পাথ/লিংক কপি হবে।
+      </div>
+    </div>
+
+    <div class="footer-note">স্মার্ট স্টাডি হাব • অটো-ডিটেক্ট ফোল্ডার + কুইক কপি</div>
+  </main>
+</div>
+
+<div id="focusWorkspace" class="focus-wrap" style="display:none;">
+  <div class="focus-topbar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="closeFocusWorkspace()">← মূল ড্যাশবোর্ডে ফিরুন</button>
+      <strong id="focusTitle" style="font-size:1.05rem;color:#0f172a;"></strong>
+      <button id="focusCopyPathBtn" class="btn-mini-copy">📋 ফাইল লিংক কপি</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span>⏱️ <strong id="focusTimerText">00:00</strong></span>
+      <button id="focusStartBtn" class="btn btn-primary" style="padding:6px 12px;font-size:0.84rem;" onclick="startSession()">▶ শুরু</button>
+      <button id="focusStopBtn" class="btn btn-danger" style="padding:6px 12px;font-size:0.84rem;" onclick="stopSession()" disabled>■ শেষ ও সিঙ্ক</button>
+    </div>
+  </div>
+  <div id="focusBody" class="focus-body"></div>
+</div>
+
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+  const PROGRESS_API_URL = "";
+  const SECRET_PIN = "1234";
+  const STORAGE_KEY = "study_hub_state_v1";
+  const QUEUE_KEY = "study_hub_pending_sync_v1";
+  const AUTO_CACHE_KEY = "study_hub_autodetect_v7";
+
+  const REPO_OWNER = "mohinislam212501-cloud";
+  const REPO_NAME = "practice-hub";
+  const REPO_BRANCH = "main";
+
+  let manifestData = null;
+  let activeCategoryObj = null;
+  let geoCache = {};
+  let timerInterval = null;
+  let sessionSeconds = 0;
+
+  function showToast(msg) {
+    const el = document.getElementById("toastMsg");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
+  }
+
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(label || "কপি হয়েছে!")).catch(() => fallbackCopy(txt, label));
+    } else {
+      fallbackCopy(txt, label);
+    }
+  }
+  function fallbackCopy(txt, label) {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(label || "কপি হয়েছে!");
+  }
+
+  function todayKey() { return new Date().toISOString().slice(0, 10); }
+  function loadLocalState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { dailyMinutes: {}, practicedWords: 0, updatedAt: new Date().toISOString() }; }
+    catch { return { dailyMinutes: {}, practicedWords: 0, updatedAt: new Date().toISOString() }; }
+  }
+  function saveLocalState(state) {
+    state.updatedAt = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderStats();
+  }
+  function getPendingQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY)) || []; } catch { return []; }
+  }
+  function setPendingQueue(q) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    document.getElementById("syncBadge").textContent = "পেন্ডিং: " + q.length;
+  }
+  function updateNetworkBadge() {
+    const b = document.getElementById("netBadge");
+    if (navigator.onLine) { b.textContent = "অনলাইন"; b.className = "badge online"; syncPendingQueue(); }
+    else { b.textContent = "অফলাইন"; b.className = "badge offline"; }
+  }
+  window.addEventListener("online", updateNetworkBadge);
+  window.addEventListener("offline", updateNetworkBadge);
+
+  function renderStats() {
+    const state = loadLocalState();
+    const mins = (state.dailyMinutes && state.dailyMinutes[todayKey()]) || 0;
+    document.getElementById("todayMinutes").textContent = mins.toFixed(1) + " মিনিট";
+    document.getElementById("practiceCount").textContent = state.practicedWords || 0;
+    setPendingQueue(getPendingQueue());
+  }
+
+  function startSession() {
+    if (timerInterval) return;
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("stopBtn").disabled = false;
+    if (document.getElementById("focusStartBtn")) document.getElementById("focusStartBtn").disabled = true;
+    if (document.getElementById("focusStopBtn")) document.getElementById("focusStopBtn").disabled = false;
+    timerInterval = setInterval(() => {
+      sessionSeconds++;
+      const m = String(Math.floor(sessionSeconds / 60)).padStart(2, "0");
+      const s = String(sessionSeconds % 60).padStart(2, "0");
+      const tStr = `${m}:${s}`;
+      document.getElementById("sessionTimer").textContent = tStr;
+      const ft = document.getElementById("focusTimerText");
+      if (ft) ft.textContent = tStr;
+    }, 1000);
+  }
+
+  function stopSession() {
+    if (!timerInterval) return;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = true;
+    if (document.getElementById("focusStartBtn")) document.getElementById("focusStartBtn").disabled = false;
+    if (document.getElementById("focusStopBtn")) document.getElementById("focusStopBtn").disabled = true;
+    const addMinutes = +(sessionSeconds / 60).toFixed(2);
+    sessionSeconds = 0;
+    document.getElementById("sessionTimer").textContent = "00:00";
+    if (document.getElementById("focusTimerText")) document.getElementById("focusTimerText").textContent = "00:00";
+    const state = loadLocalState();
+    const k = todayKey();
+    state.dailyMinutes[k] = +(((state.dailyMinutes[k] || 0) + addMinutes).toFixed(2));
+    saveLocalState(state);
+    enqueueAndSync(state);
+  }
+
+  function markPracticed() {
+    const state = loadLocalState();
+    state.practicedWords = (state.practicedWords || 0) + 1;
+    saveLocalState(state);
+    enqueueAndSync(state);
+  }
+
+  async function enqueueAndSync(stateSnapshot) {
+    const q = getPendingQueue();
+    q.push(stateSnapshot);
+    setPendingQueue(q);
+    await syncPendingQueue();
+  }
+
+  async function syncPendingQueue() {
+    if (!PROGRESS_API_URL || !navigator.onLine) return;
+    const q = getPendingQueue();
+    if (!q.length) return;
+    const latest = q[q.length - 1];
+    try {
+      const res = await fetch(PROGRESS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ pin: SECRET_PIN, data: latest })
+      });
+      const out = await res.json();
+      if (out.ok) setPendingQueue([]);
+    } catch (err) {}
+  }
+
+  function inferTypeFromFilename(fname) {
+    const low = fname.toLowerCase();
+    if (low.endsWith(".geojson")) return "geojson";
+    if (low.endsWith(".html") || low.endsWith(".htm")) return "map";
+    if (low.endsWith(".json")) return "quiz";
+    return "map";
+  }
+
+  function cleanTitleFromFilename(fname) {
+    return fname.replace(/\.(html|htm|geojson|json)$/i, "").replace(/[_-]+/g, " ");
+  }
+
+  // Automatically scan GitHub repository folders so ANY new or renamed file works automatically!
+  async function autoScanRepoFiles(forceRefresh = false) {
+    if (!manifestData || !Array.isArray(manifestData.categories)) return;
+    const statusEl = document.getElementById("autoDetectStatus");
+
+    if (!forceRefresh) {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(AUTO_CACHE_KEY) || "null");
+        if (cached && cached.timestamp && (Date.now() - cached.timestamp < 120000)) {
+          mergeScannedFilesIntoManifest(cached.folderMap);
+          if (statusEl) statusEl.textContent = "✓ অটো-ডিটেক্ট সক্রিয়";
+          return;
+        }
+      } catch (e) {}
+    }
+
+    if (statusEl) statusEl.textContent = "⏳ ফোল্ডার স্ক্যান হচ্ছে...";
+    const folderMap = {};
+    const foldersToScan = ["international", "maps", "bangla", "english", "gk", "geojson"];
+
+    await Promise.all(foldersToScan.map(async (folder) => {
+      try {
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${folder}?ref=${REPO_BRANCH}`;
+        const r = await fetch(url);
+        if (!r.ok) return;
+        const files = await r.json();
+        if (!Array.isArray(files)) return;
+        folderMap[folder] = files
+          .filter(f => f.type === "file" && /\.(html|htm|json|geojson)$/i.test(f.name) && f.name.toLowerCase() !== "map-registry.json")
+          .map(f => ({
+            id: "auto_" + folder + "_" + f.name,
+            title: cleanTitleFromFilename(f.name),
+            type: inferTypeFromFilename(f.name),
+            path: f.path
+          }));
+      } catch (e) {}
+    }));
+
+    if (Object.keys(folderMap).length > 0) {
+      try { sessionStorage.setItem(AUTO_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), folderMap })); } catch (e) {}
+      mergeScannedFilesIntoManifest(folderMap);
+      if (statusEl) statusEl.textContent = "✓ নতুন ফাইল অটো-ডিটেক্ট হয়েছে";
+      if (forceRefresh) showToast("সব ফোল্ডার স্ক্যান সম্পন্ন!");
+    } else if (statusEl) {
+      statusEl.textContent = "✓ লোকাল তালিকা সক্রিয়";
+    }
+  }
+
+  function mergeScannedFilesIntoManifest(folderMap) {
+    const folderToCatId = {
+      international: "international",
+      maps: "central_map",
+      geojson: "central_map",
+      bangla: "bangla",
+      english: "english",
+      gk: "gk"
+    };
+
+    // Group scanned items per category id
+    const grouped = {};
+    Object.keys(folderMap).forEach(folder => {
+      const catId = folderToCatId[folder];
+      if (!catId) return;
+      if (!grouped[catId]) grouped[catId] = [];
+      (folderMap[folder] || []).forEach(it => {
+        // Avoid duplicate if same path already present
+        if (!grouped[catId].some(existing => existing.path === it.path)) {
+          grouped[catId].push(it);
+        }
+      });
+    });
+
+    manifestData.categories.forEach(cat => {
+      const scanned = grouped[cat.id];
+      if (scanned && scanned.length > 0) {
+        // Keep existing manifest entries first, then append any newly uploaded/renamed files
+        const merged = [...(cat.items || [])];
+        scanned.forEach(sc => {
+          const alreadyExists = merged.some(m => m.path.toLowerCase() === sc.path.toLowerCase());
+          if (!alreadyExists) merged.push(sc);
+        });
+        cat.items = merged;
+      }
+    });
+
+    renderCategories();
+    if (activeCategoryObj) {
+      const updatedCat = manifestData.categories.find(c => c.id === activeCategoryObj.id) || manifestData.categories[0];
+      selectCategory(updatedCat);
+    }
+  }
+
+  function typeLabel(t) {
+    if (t === "quiz") return "কুইজ / JSON";
+    if (t === "geojson") return "ম্যাপ ডেটা";
+    if (t === "map") return "ভিউয়ার / HTML";
+    return t;
+  }
+
+  async function loadManifest() {
+    try {
+      const res = await fetch("manifest.json?v=" + Date.now());
+      manifestData = await res.json();
+      if (manifestData.appName) document.getElementById("appTitle").textContent = manifestData.appName;
+      renderCategories();
+      await autoScanRepoFiles(false);
+    } catch (err) {
+      document.getElementById("categoryList").innerHTML = "তালিকা লোড করতে সমস্যা হয়েছে।";
+    }
+  }
+
+  function renderCategories() {
+    const el = document.getElementById("categoryList");
+    el.innerHTML = "";
+    manifestData.categories.forEach((cat, idx) => {
+      const isActive = activeCategoryObj ? (activeCategoryObj.id === cat.id) : (idx === 0);
+      const btn = document.createElement("button");
+      btn.className = "cat-btn" + (isActive ? " active" : "");
+      btn.style.background = cat.bg || "#f8fafc";
+      btn.style.color = cat.color || "#0f172a";
+      btn.innerHTML = `<span>${cat.icon || "📁"} ${cat.title}</span><span class="cat-count">${cat.items.length}</span>`;
+      btn.onclick = () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectCategory(cat);
+      };
+      el.appendChild(btn);
+    });
+    if (!activeCategoryObj && manifestData.categories.length) {
+      selectCategory(manifestData.categories[0]);
+    }
+  }
+
+  function selectCategory(cat) {
+    activeCategoryObj = cat;
+    document.getElementById("panelTitle").textContent = `${cat.icon || ""} ${cat.title}`;
+    const sub = document.getElementById("subItemList");
+    sub.innerHTML = "";
+    cat.items.forEach(item => {
+      const fullUrl = new URL(item.path, window.location.href).href;
+      const card = document.createElement("div");
+      card.className = "file-card";
+      card.innerHTML = `
+        <div class="file-card-top">
+          <div>
+            <div class="file-title">${item.title}</div>
+            <div class="file-path">${item.path}</div>
+          </div>
+          <span class="tag">${typeLabel(item.type)}</span>
+        </div>
+        <div class="file-card-actions">
+          <button type="button" class="btn-mini-copy" data-copy-url="${fullUrl}">📋 লিংক কপি</button>
+          <button type="button" class="btn-mini-copy" data-copy-path="${item.path}">পাথ কপি</button>
+        </div>
+      `;
+      card.querySelector(".file-card-top").onclick = () => openSubItem(item);
+      card.querySelector("[data-copy-url]").onclick = (ev) => {
+        ev.stopPropagation();
+        copyText(fullUrl, "ফাইলের পূর্ণ লিংক কপি হয়েছে!");
+      };
+      card.querySelector("[data-copy-path]").onclick = (ev) => {
+        ev.stopPropagation();
+        copyText(item.path, "ফাইল পাথ কপি হয়েছে!");
+      };
+      sub.appendChild(card);
+    });
+  }
+
+  function closeFocusWorkspace() {
+    document.getElementById("focusWorkspace").style.display = "none";
+    document.getElementById("focusBody").innerHTML = "";
+    document.getElementById("dashboardView").style.display = "grid";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function openSubItem(item) {
+    document.getElementById("dashboardView").style.display = "none";
+    const ws = document.getElementById("focusWorkspace");
+    const body = document.getElementById("focusBody");
+    const fullUrl = new URL(item.path, window.location.href).href;
+    document.getElementById("focusTitle").textContent = item.title || "অধ্যায়";
+    document.getElementById("focusCopyPathBtn").onclick = () => copyText(fullUrl, "ফাইল লিংক কপি হয়েছে!");
+    ws.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    body.innerHTML = "<div class='empty-state'>লোড হচ্ছে...</div>";
+
+    try {
+      if (item.type === "quiz") {
+        const res = await fetch(item.path + "?v=" + Date.now());
+        const data = await res.json();
+        body.innerHTML = `<div class="word-grid">` + data.map(row => `
+          <div class="word-card">
+            <strong>${row.word}</strong>
+            <div style="margin-top:8px;">
+              ${row.synonyms ? row.synonyms.map(s => `<span class="pill">${s}</span>`).join("") : `<div style="color:#475569;font-size:0.92rem;">${row.meaning || ""}</div>`}
+            </div>
+            <button class="btn btn-success" style="margin-top:12px;padding:6px 12px;font-size:0.82rem;width:100%;justify-content:center;" onclick="markPracticed()">✔ প্র্যাকটিস সম্পন্ন (+১)</button>
+          </div>
+        `).join("") + `</div>`;
+      } else if (item.type === "geojson") {
+        if (!geoCache[item.path]) {
+          const res = await fetch(item.path + "?v=" + Date.now());
+          geoCache[item.path] = await res.json();
+        }
+        const gj = geoCache[item.path];
+        body.innerHTML = `
+          <div class="map-box">
+            <h3 style="margin:0 0 6px;color:#92400e;">🗺️ ${item.title}</h3>
+            <p style="font-size:0.9rem;margin:0 0 10px;color:#78350f;">লোড হওয়া মোট অঞ্চল/সাম্রাজ্য: <strong>${gj.features.length}</strong></p>
+            <div>${gj.features.map(f => `<span class="pill" style="background:#fff;border:1px solid #fcd34d;">${f.properties.name}</span>`).join("")}</div>
+          </div>
+        `;
+      } else if (item.type === "map") {
+        body.innerHTML = `<iframe src="${item.path}?v=${Date.now()}" class="focus-iframe"></iframe>`;
+      }
+    } catch (e) {
+      body.innerHTML = "<div class='empty-state'>ফাইলটি লোড করা যায়নি। দয়া করে ফাইল পাথ চেক করুন।</div>";
+    }
+  }
+
+  updateNetworkBadge();
+  renderStats();
+  loadManifest();
+</script>
+</body>
+</html>
