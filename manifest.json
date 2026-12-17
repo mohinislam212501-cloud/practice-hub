@@ -1,0 +1,85 @@
+{
+  "appName": "হাইব্রিড স্টাডি হাব ও ঐতিহাসিক ম্যাপ",
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "bangla",
+      "title": "বাংলা",
+      "icon": "📚",
+      "color": "#e11d48",
+      "bg": "#fff1f2",
+      "description": "বাংলা সমার্থক শব্দ, সাহিত্য ও ব্যাকরণ",
+      "items": [
+        {
+          "id": "somarthok",
+          "title": "সমার্থক শব্দ প্র্যাকটিস",
+          "type": "quiz",
+          "path": "bangla/somarthok.json"
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "title": "ইংরেজি",
+      "icon": "🔤",
+      "color": "#2563eb",
+      "bg": "#eff6ff",
+      "description": "ইংরেজি ভোকাবুলারি ও শব্দভাণ্ডার",
+      "items": [
+        {
+          "id": "vocab",
+          "title": "ইংরেজি ভোকাবুলারি",
+          "type": "quiz",
+          "path": "english/vocab.json"
+        }
+      ]
+    },
+    {
+      "id": "gk",
+      "title": "সাধারণ জ্ঞান",
+      "icon": "🌍",
+      "color": "#059669",
+      "bg": "#ecfdf5",
+      "description": "সাধারণ জ্ঞান ও ম্যাপ ভিউয়ার",
+      "items": [
+        {
+          "id": "world_map_viewer",
+          "title": "ঐতিহাসিক ম্যাপ ভিউয়ার",
+          "type": "map",
+          "path": "gk/map-viewer.html"
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "title": "ঐতিহাসিক ম্যাপ",
+      "icon": "🗺️",
+      "color": "#d97706",
+      "bg": "#fffbeb",
+      "description": "সালভিত্তিক ঐতিহাসিক ম্যাপ ডেটা",
+      "items": [
+        {
+          "id": "map_100",
+          "title": "বিশ্ব মানচিত্র (১০০ খ্রি.)",
+          "type": "geojson",
+          "year": 100,
+          "path": "geojson/world_100.geojson"
+        },
+        {
+          "id": "map_1492",
+          "title": "বিশ্ব মানচিত্র (১৪৯২ খ্রি.)",
+          "type": "geojson",
+          "year": 1492,
+          "path": "geojson/world_1492.geojson"
+        },
+        {
+          "id": "map_1815",
+          "title": "বিশ্ব মানচিত্র (১৮১৫ খ্রি.)",
+          "type": "geojson",
+          "year": 1815,
+          "path": "geojson/world_1815.geojson"
+        }
+      ]
+    }
+  ]
+}

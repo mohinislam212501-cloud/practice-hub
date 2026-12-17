@@ -1,0 +1,31 @@
+# হাইব্রিড স্টাডি হাব ও ঐতিহাসিক ম্যাপ — সম্পূর্ণ নির্দেশিকা
+
+আপনাকে কোড লিখতে বা পরিবর্তন করতে হবে না। সব ফোল্ডার ও ফাইলের নাম ইংরেজি ছোট হাতের অক্ষরে (যেমন: `bangla/somarthok.json`, `gk/map-viewer.html`) গুছিয়ে দেওয়া আছে, আর ওয়েবসাইটের সামনে সুন্দর বাংলা নাম দেখাবে `manifest.json` থেকে।
+
+## ১. ফোল্ডার কাঠামো
+- `index.html` : মূল ওয়েবসাইট ও ড্যাশবোর্ড (এটিই আপনার একমাত্র লিংক)।
+- `manifest.json` : সব ক্যাটাগরি ও সাব-ফাইলের সূচিপত্র।
+- `Code.gs` : Google Apps Script-এর ব্যাকএন্ড কোড।
+- `bangla/` : বাংলা বিষয়ের JSON ডেটা (`somarthok.json`)।
+- `english/` : ইংরেজি ভোকাবুলারি ডেটা (`vocab.json`)।
+- `gk/` : ম্যাপ ভিউয়ার (`map-viewer.html`)।
+- `geojson/` : ঐতিহাসিক ম্যাপ ফাইল (`world_100.geojson`, `world_1492.geojson`, `world_1815.geojson`)।
+
+## ২. ধাপে ধাপে সেটআপ নিয়ম
+### ধাপ ১: ZIP আনজিপ ও ফাইল বসানো
+1. এই ZIP ফাইলটি আনজিপ করুন।
+2. যে ফোল্ডারগুলো তৈরি হবে (`bangla`, `english`, `gk`, `geojson`), সেগুলোর ভেতরে আপনার নিজের তৈরি করা HTML বা JSON ফাইলগুলো একই নামে বসিয়ে দিন (অথবা স্যাম্পল ফাইলগুলো আপডেট করুন)।
+
+### ধাপ ২: Google Sheet ও Apps Script সেটআপ
+1. Google Drive-এ একটি নতুন Google Sheet তৈরি করুন।
+2. উপরে **Extensions -> Apps Script** খুলুন।
+3. `Code.gs` ফাইলের পুরো কোডটি সেখানে পেস্ট করুন এবং আপনার পছন্দের একটি গোপন `SECRET_PIN` সেট করুন।
+4. **Deploy -> New deployment -> Web app** সিলেক্ট করুন।
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+5. ডিপ্লয় শেষে পাওয়া **Web App URL**-টি কপি করে `index.html`-এর `PROGRESS_API_URL` অংশে বসিয়ে দিন এবং `SECRET_PIN` মিলিয়ে নিন।
+
+### ধাপ ৩: GitHub-এ আপলোড ও লাইভ লিংক
+1. GitHub-এ একটি নতুন রিপোজিটরি তৈরি করুন।
+2. **কোড গোপন রাখতে চাইলে:** রিপোজিটরি **Private** রাখুন এবং **Cloudflare Pages**, **Netlify** বা **Vercel**-এ কানেক্ট করে লাইভ লিংক তৈরি করুন।
+3. **সরাসরি GitHub Pages চাইলে:** রিপোজিটরি **Public** রেখে **Settings -> Pages -> Branch: main (root)** সিলেক্ট করে Save করুন।
