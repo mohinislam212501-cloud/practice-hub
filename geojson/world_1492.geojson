@@ -1,0 +1,74 @@
+{
+  "type": "FeatureCollection",
+  "year": 1492,
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ottoman Empire",
+        "year": 1492
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              25,
+              35
+            ],
+            [
+              45,
+              35
+            ],
+            [
+              45,
+              45
+            ],
+            [
+              25,
+              45
+            ],
+            [
+              25,
+              35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bengal Sultanate",
+        "year": 1492
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88,
+              22
+            ],
+            [
+              93,
+              22
+            ],
+            [
+              93,
+              26
+            ],
+            [
+              88,
+              26
+            ],
+            [
+              88,
+              22
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
