@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>সেন্ট্রাল বিশ্ব মানচিত্র — প্যাঞ্জিয়া থেকে ২০২৬ (ভূতাত্ত্বিক ও ঐতিহাসিক টাইমলাইন)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Hind Siliguri', sans-serif; background: #f4f6fb; color: #0f172a; padding: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .key-pill { font-size: 0.76rem; background: #e0e7ff; color: #3730a3; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+
+    .era-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .era-btn {
+      font-family: inherit; font-size: 0.8rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .era-btn:hover { border-color: #4f46e5; }
+    .era-btn.active { color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(15,23,42,0.16); }
+
+    #baseMapMount { width: 100%; min-height: 410px; border-radius: 14px; overflow: hidden; border: 1.5px solid #cbd5e1; background: #dbeafe; position: relative; }
+    .map-loader-msg { padding: 48px 16px; text-align: center; font-weight: 700; color: #0369a1; }
+
+    .timeline-card {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+    }
+    .tl-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .tl-year-badge {
+      background: #0f766e; color: #fff; font-weight: 700; font-size: 0.9rem;
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .tl-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tl-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      border-radius: 8px; padding: 4px 10px; font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .tl-btn:hover { background: #e0e7ff; border-color: #818cf8; }
+
+    /* Visual Era Highlight Track */
+    .era-track {
+      display: flex; width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+      background: #e2e8f0; margin-bottom: 6px;
+    }
+    .era-seg {
+      height: 100%; opacity: 0.32; transition: opacity 0.2s ease; cursor: pointer;
+    }
+    .era-seg.selected { opacity: 1; box-shadow: inset 0 0 0 1.5px #0f172a; }
+
+    #tlSlider { width: 100%; accent-color: #0f766e; cursor: pointer; }
+    .tl-status { margin-top: 6px; font-size: 0.82rem; color: #334155; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .era-info-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: #f8fafc; border-left: 4px solid #0f766e; font-size: 0.86rem; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>🌍 বিশ্ব মানচিত্র — প্যাঞ্জিয়া থেকে ২০২৬ সাল</h1>
+    <span class="key-pill">INTL_WORLD_BASE_MAP_V1 • v4.0</span>
+  </div>
+
+  <!-- Era Selector Buttons -->
+  <div class="era-bar" id="eraBar">
+    <button type="button" class="era-btn active" data-era="all" style="background:#0f766e">🌐 সব যুগ</button>
+    <button type="button" class="era-btn" data-era="triassic">🌋 প্যাঞ্জিয়া ও ট্রায়াসিক</button>
+    <button type="button" class="era-btn" data-era="jurassic">🦕 জুরাসিক</button>
+    <button type="button" class="era-btn" data-era="cretaceous">☄️ ক্রিটেশিয়াস</button>
+    <button type="button" class="era-btn" data-era="cenozoic">🦴 সেনোজোয়িক ও মানুষ</button>
+    <button type="button" class="era-btn" data-era="history">🏛️ মানব সভ্যতা (খ্রি.পূ. ৫০০০–২০২৬)</button>
+  </div>
+
+  <div id="baseMapMount">
+    <div class="map-loader-msg" id="mapLoaderStatus">সেন্ট্রাল ম্যাপ লোড হচ্ছে...</div>
+  </div>
+
+  <div class="timeline-card">
+    <div class="tl-head">
+      <div class="tl-controls">
+        <button class="tl-btn" id="tlPrevBtn" type="button">◀ আগে</button>
+        <span class="tl-year-badge" id="tlYearBadge">২৫ কোটি বছর আগে</span>
+        <button class="tl-btn" id="tlNextBtn" type="button">পরে ▶</button>
+      </div>
+      <div id="tlFileBadge" style="font-size:0.78rem;color:#3730a3;font-weight:700;">—</div>
+    </div>
+
+    <!-- Colored Segment Track showing selected Era clearly -->
+    <div class="era-track" id="eraTrack"></div>
+
+    <input type="range" id="tlSlider" min="0" max="0" value="0" />
+    <div class="tl-status">
+      <span id="tlEraRange">যুগের সময়কাল: সব যুগ</span>
+      <span id="tlEmpireCount">চিহ্নিত তথ্য: —</span>
+    </div>
+    <div class="era-info-box" id="eraInfoBox">
+      যেকোনো যুগ (যেমন <b>জুরাসিক</b> বা <b>প্যাঞ্জিয়া ও ট্রায়াসিক</b>) সিলেক্ট করলে টাইমলাইনে ওই অংশটি আলাদা রঙে দেখাবে এবং ম্যাপে ভারতীয় ভূখণ্ডের অবস্থান ও যুগের বৈশিষ্ট্য দেখাবে।
+    </div>
+  </div>
+
+  <script src="./map_loader.js"></script>
+  <script>
+    const REPO_OWNER = "mohinislam212501-cloud";
+    const REPO_NAME = "practice-hub";
+    const REPO_BRANCH = "main";
+    const gjCache = {};
+
+    const ERA_META = {
+      all: { name: "সব যুগ (প্যাঞ্জিয়া – ২০২৬)", color: "#0f766e", range: "২৫ কোটি বছর আগে – ২০২৬ খ্রি." },
+      triassic: { name: "প্যাঞ্জিয়া ও ট্রায়াসিক", color: "#b45309", range: "২৫ – ২০ কোটি বছর আগে" },
+      jurassic: { name: "জুরাসিক যুগ", color: "#15803d", range: "২০ – ১৪.৫ কোটি বছর আগে" },
+      cretaceous: { name: "ক্রিটেশিয়াস যুগ", color: "#dc2626", range: "১৪.৫ – ৬.৬ কোটি বছর আগে" },
+      cenozoic: { name: "সেনোজোয়িক ও মানুষের আগমন", color: "#7c3aed", range: "৬.৬ কোটি বছর আগে – খ্রি.পূ. ৫০০০" },
+      history: { name: "মানব সভ্যতার যুগ", color: "#2563eb", range: "খ্রি.পূ. ৫০০০ – ২০২৬ খ্রি." }
+    };
+
+    // Geological & Early Human Keyframe Stages (Schematic Plate Drift including Indian Plate!)
+    const GEO_STAGES = [
+      {
+        era: "triassic", label: "২৫ কোটি বছর আগে (প্যাঞ্জিয়া)", desc: "সব মহাদেশ একত্রে একটি সুপারমহাদেশ 'প্যাঞ্জিয়া' হিসেবে যুক্ত ছিল। ভারতীয় ভূখণ্ড তখন দক্ষিণ গোলার্ধে গন্ডোয়ানা অংশে আফ্রিকা ও অ্যান্টার্কটিকার সাথে লেগে ছিল।",
+        modernOpacity: 0.04,
+        plates: [
+          { label: "লরেশিয়া (উত্তর)", poly: [[-65,55],[-10,60],[55,58],[75,38],[45,25],[-15,28],[-62,32]], color: "#d97706", labelPos: [5,44], note: "উত্তর আমেরিকা ও ইউরেশিয়া একত্রে।" },
+          { label: "গন্ডোয়ানা (দক্ষিণ)", poly: [[-55,15],[15,22],[48,5],[55,-38],[10,-52],[-48,-40]], color: "#b45309", labelPos: [0,-18], note: "দক্ষিণ আমেরিকা, আফ্রিকা, অস্ট্রেলিয়া ও অ্যান্টার্কটিকা।" },
+          { label: "ভারতীয় প্লেট", isIndia: true, poly: [[35,-36],[48,-32],[52,-46],[38,-50]], color: "#ef4444", stroke: "#7f1d1d", opacity: 0.85, labelPos: [43,-42], note: "ভারত তখন দক্ষিণ গোলার্ধে গন্ডোয়ানার অংশ!" }
+        ],
+        markers: [
+          { lon: 5, lat: 44, icon: "🌋", label: "প্যাঞ্জিয়া", color: "#b45309", desc: "সকল স্থলভাগ একত্রে যুক্ত; চারদিকে প্যানথালাসা মহাসাগর।" },
+          { lon: 10, lat: -15, icon: "🦎", label: "আদি সরীসৃপ", color: "#15803d", desc: "ট্রায়াসিক যুগে প্রথম ডাইনোসর ও আদি স্তন্যপায়ীর আবির্ভাব।" }
+        ]
+      },
+      {
+        era: "jurassic", label: "১৭ কোটি বছর আগে (জুরাসিক যুগ)", desc: "প্যাঞ্জিয়া ভেঙে লরেশিয়া ও গন্ডোয়ানায় ভাগ হতে শুরু করে। ভারতীয় ভূখণ্ড অ্যান্টার্কটিকা ও আফ্রিকা থেকে বিচ্ছিন্ন হওয়ার প্রস্তুতি নিচ্ছে। এই যুগটি ছিল বিশাল ডাইনোসরের স্বর্ণযুগ।",
+        modernOpacity: 0.06,
+        plates: [
+          { label: "উত্তর আমেরিকা", poly: [[-115,58],[-65,55],[-70,30],[-112,28]], color: "#16a34a", labelPos: [-92,43], note: "লরেশিয়া থেকে আলাদা হচ্ছে।" },
+          { label: "ইউরেশিয়া", poly: [[-5,56],[60,60],[115,48],[105,28],[38,26],[-5,35]], color: "#15803d", labelPos: [55,45], note: "এশিয়ার উত্তরাংশ গঠিত হচ্ছে।" },
+          { label: "আফ্রিকা ও দ. আমেরিকা", poly: [[-58,8],[25,22],[40,-20],[-25,-42],[-60,-32]], color: "#ca8a04", labelPos: [-10,-12], note: "দক্ষিণ আটলান্টিক সাগর খুলতে শুরু করেছে।" },
+          { label: "ভারতীয় প্লেট", isIndia: true, poly: [[48,-30],[60,-25],[63,-38],[50,-42]], color: "#ef4444", stroke: "#7f1d1d", opacity: 0.88, labelPos: [55,-34], note: "মাদাগাস্কারসহ গন্ডোয়ানা থেকে ভেঙে উত্তরে যাত্রা শুরু!" }
+        ],
+        indiaArrow: [[45,-40],[55,-34],[63,-24]],
+        markers: [
+          { lon: -85, lat: 40, icon: "🦕", label: "ডাইনোসরের স্বর্ণযুগ", color: "#15803d", desc: "জুরাসিক যুগে পৃথিবীতে বিশালাকার ডাইনোসরের বিস্তার ঘটে।" },
+          { lon: 55, lat: -30, icon: "🧭", label: "ভারতের ভাঙন", color: "#dc2626", desc: "ভারতীয় ভূখণ্ড দক্ষিণ থেকে উত্তর দিকে সরে আসতে শুরু করে।" }
+        ]
+      },
+      {
+        era: "cretaceous", label: "৮ কোটি বছর আগে (ক্রিটেশিয়াস যুগ)", desc: "ভারতীয় প্লেট দ্রুতগতিতে ভারত মহাসাগর পাড়ি দিয়ে এশিয়ার দিকে এগিয়ে আসছে। সাড়ে ৬.৬ কোটি বছর আগে উল্কাপাতের ফলে ডাইনোসর বিলুপ্ত হয়।",
+        modernOpacity: 0.10,
+        plates: [
+          { label: "এশিয়া", poly: [[35,62],[125,58],[118,28],[40,28]], color: "#0284c7", labelPos: [82,45], note: "টেথিস সাগরের উত্তরে এশীয় প্লেট।" },
+          { label: "ভারতীয় প্লেট (উত্তরে চলছে)", isIndia: true, poly: [[64,-8],[74,-5],[77,-18],[66,-22]], color: "#ef4444", stroke: "#7f1d1d", opacity: 0.90, labelPos: [70,-13], note: "দ্রুতগতিতে এশিয়ার দিকে এগিয়ে যাচ্ছে!" }
+        ],
+        indiaArrow: [[55,-34],[65,-20],[72,-4],[77,15]],
+        markers: [
+          { lon: -89, lat: 21, icon: "☄️", label: "উল্কাপাত (৬.৬ কোটি বছর আগে)", color: "#dc2626", desc: "মেক্সিকোর ইউকাটানে উল্কাপাত ও ডাইনোসরের বিলুপ্তি।" },
+          { lon: 71, lat: -10, icon: "🌊", label: "টেথিস সাগর", color: "#0284c7", desc: "ভারত ও এশিয়ার মাঝে তখন টেথিস সাগর ছিল।" }
+        ]
+      },
+      {
+        era: "cenozoic", label: "৫ কোটি বছর আগে (হিমালয় গঠন)", desc: "ভারতীয় প্লেট এশিয়ার সাথে ধাক্কা খায়। টেথিস সাগরের তলদেশ ভাঁজ হয়ে উঠে আসে পৃথিবীর সর্বোচ্চ পর্বতমালা 'হিমালয়'।",
+        modernOpacity: 0.45,
+        plates: [
+          { label: "ভারতীয় প্লেট + এশিয়া সংঘর্ষ", isIndia: true, poly: [[68,26],[82,27],[86,10],[74,8]], color: "#ef4444", stroke: "#7f1d1d", opacity: 0.65, labelPos: [77,18], note: "এশিয়ার সাথে ধাক্কা খেয়ে হিমালয় পর্বতমালা সৃষ্টি!" }
+        ],
+        indiaArrow: [[72,-4],[77,18],[82,28]],
+        markers: [
+          { lon: 86.9, lat: 28.0, icon: "🏔️", label: "হিমালয় সৃষ্টি", color: "#0f766e", desc: "ভারতীয় ও ইউরেশীয় প্লেটের সংঘর্ষে হিমালয়ের উত্থান।" }
+        ]
+      },
+      {
+        era: "cenozoic", label: "৩ লক্ষ বছর আগে (আদি মানুষ)", desc: "পূর্ব আফ্রিকায় আধুনিক মানুষ বা হোমো স্যাপিয়েন্স (Homo sapiens)-এর আবির্ভাব ঘটে এবং ধীরে ধীরে সারা বিশ্বে ছড়িয়ে পড়ে।",
+        modernOpacity: 0.72,
+        plates: [],
+        markers: [
+          { lon: 36, lat: 5, icon: "🦴", label: "হোমো স্যাপিয়েন্স", color: "#7c3aed", desc: "আফ্রিকায় প্রায় ৩ লক্ষ বছর আগে আধুনিক মানুষের আবির্ভাব।" },
+          { lon: 45, lat: 33, icon: "🔥", label: "আগুন ও হাতিয়ার", color: "#d97706", desc: "মানুষের শিকার ও আগুনের ব্যবহার।" }
+        ]
+      },
+      {
+        era: "cenozoic", label: "১২,০০০ বছর আগে (কৃষির সূচনা)", desc: "হিমযুগের অবসানে মেসোপটেমিয়া, মিশর ও সিন্ধু অববাহিকায় মানুষ স্থায়ী কৃষি ও গ্রাম গড়ে তোলে।",
+        modernOpacity: 0.85,
+        plates: [],
+        markers: [
+          { lon: 44, lat: 33, icon: "🌾", label: "কৃষির সূচনা", color: "#15803d", desc: "স্থায়ী কৃষি ও প্রথম মানব বসতির উত্থান।" },
+          { lon: 70, lat: 28, icon: "🏡", label: "প্রারম্ভিক বসতি", color: "#0f766e", desc: "সিন্ধু অববাহিকায় বসতি স্থাপন।" }
+        ]
+      }
+    ];
+
+    let allSteps = [...GEO_STAGES];
+    let activeEraFilter = "all";
+    let filteredIndices = [];
+
+    function parseYearFromFilename(name) {
+      const mBc = name.match(/bc(\d+)/i);
+      if (mBc) return -parseInt(mBc[1], 10);
+      const mYr = name.match(/world_(\d+)/i);
+      if (mYr) return parseInt(mYr[1], 10);
+      return null;
+    }
+
+    function formatYearBn(y) {
+      if (y === 2026) return "২০২৬ খ্রি. (বর্তমান বিশ্ব)";
+      return y < 0 ? `খ্রি.পূ. ${Math.abs(y)}` : `${y} খ্রিস্টাব্দ`;
+    }
+
+    async function discoverGeoJsonSnapshots() {
+      const fallbackHist = [
+        { era: "history", year: 100, label: "১০০ খ্রিস্টাব্দ", path: "../geojson/world_100.geojson" },
+        { era: "history", year: 1492, label: "১৪৯২ খ্রিস্টাব্দ", path: "../geojson/world_1492.geojson" },
+        { era: "history", year: 1815, label: "১৮১৫ খ্রিস্টাব্দ", path: "../geojson/world_1815.geojson" }
+      ];
+      let histFound = [];
+      try {
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/geojson?ref=${REPO_BRANCH}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const files = await res.json();
+          if (Array.isArray(files)) {
+            files.forEach(f => {
+              if (f.type === "file" && f.name.toLowerCase().endsWith(".geojson")) {
+                const yr = parseYearFromFilename(f.name);
+                if (yr !== null) {
+                  histFound.push({ era: "history", year: yr, label: formatYearBn(yr), path: "../" + f.path });
+                }
+              }
+            });
+          }
+        }
+      } catch (e) {}
+      if (!histFound.length) histFound = fallbackHist;
+      histFound.sort((a, b) => a.year - b.year);
+      histFound.push({ era: "history", year: 2026, label: "২০২৬ খ্রি. (বর্তমান বিশ্ব)", path: null });
+      allSteps = [...GEO_STAGES, ...histFound];
+    }
+
+    function renderEraTrack() {
+      const track = document.getElementById("eraTrack");
+      track.innerHTML = "";
+      allSteps.forEach((st, idx) => {
+        const seg = document.createElement("div");
+        const meta = ERA_META[st.era] || ERA_META.history;
+        seg.className = "era-seg" + ((activeEraFilter === "all" || st.era === activeEraFilter) ? " selected" : "");
+        seg.style.flex = "1";
+        seg.style.background = meta.color;
+        seg.title = st.label;
+        seg.onclick = () => {
+          const pos = filteredIndices.indexOf(idx);
+          if (pos !== -1) syncSliderPos(pos);
+          else { setEraFilter(st.era); }
+        };
+        track.appendChild(seg);
+      });
+    }
+
+    function setEraFilter(era) {
+      activeEraFilter = era;
+      const meta = ERA_META[era] || ERA_META.all;
+      document.querySelectorAll(".era-btn").forEach(b => {
+        const isAct = b.dataset.era === era;
+        b.classList.toggle("active", isAct);
+        b.style.background = isAct ? meta.color : "#fff";
+      });
+      document.getElementById("tlEraRange").textContent = `যুগ: ${meta.name} (${meta.range})`;
+      document.getElementById("tlYearBadge").style.background = meta.color;
+      document.getElementById("tlSlider").style.accentColor = meta.color;
+      document.getElementById("eraInfoBox").style.borderLeftColor = meta.color;
+
+      filteredIndices = [];
+      allSteps.forEach((s, i) => {
+        if (era === "all" || s.era === era) filteredIndices.push(i);
+      });
+      const sl = document.getElementById("tlSlider");
+      sl.min = "0";
+      sl.max = String(Math.max(0, filteredIndices.length - 1));
+      renderEraTrack();
+      syncSliderPos(0);
+    }
+
+    async function syncSliderPos(pos) {
+      if (!filteredIndices.length) return;
+      pos = Math.max(0, Math.min(filteredIndices.length - 1, pos));
+      document.getElementById("tlSlider").value = String(pos);
+      const step = allSteps[filteredIndices[pos]];
+      document.getElementById("tlYearBadge").textContent = step.label;
+      const fileBadge = document.getElementById("tlFileBadge");
+      const countEl = document.getElementById("tlEmpireCount");
+      const infoBox = document.getElementById("eraInfoBox");
+
+      if (step.era !== "history") {
+        // Geological / Early Human stage
+        const ov = document.getElementById("layerGeoJsonOverlay");
+        if (ov) ov.innerHTML = "";
+        if (window.BaseMapEngine && typeof window.BaseMapEngine.renderGeologicalStage === "function") {
+          window.BaseMapEngine.renderGeologicalStage(step);
+        }
+        fileBadge.textContent = "ভূতাত্ত্বিক মানচিত্র (SVG প্লেট)";
+        countEl.textContent = `চিহ্নিত বৈশিষ্ট্য: ${(step.markers || []).length}টি`;
+        infoBox.innerHTML = `<strong>${step.label}:</strong> ${step.desc}`;
+        return;
+      }
+
+      // Historical / Modern stage (GeoJSON overlay)
+      if (window.BaseMapEngine && typeof window.BaseMapEngine.renderGeologicalStage === "function") {
+        window.BaseMapEngine.renderGeologicalStage(null);
+      }
+      if (!step.path) {
+        fileBadge.textContent = "আধুনিক বেজ ম্যাপ (২০১১–২০২৬)";
+        countEl.textContent = "মোট চিহ্নিত অঞ্চল: বর্তমান বিশ্ব";
+        infoBox.innerHTML = `<strong>২০২৬ খ্রিস্টাব্দ:</strong> আধুনিক বিশ্বের দেশসমূহ ও বর্তমান মানচিত্র।`;
+        const ov = document.getElementById("layerGeoJsonOverlay");
+        if (ov) ov.innerHTML = "";
+        return;
+      }
+      fileBadge.textContent = "লোড হচ্ছে: " + step.path.replace("../", "");
+      try {
+        if (!gjCache[step.path]) {
+          const r = await fetch(step.path);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          gjCache[step.path] = await r.json();
+        }
+        const gj = gjCache[step.path];
+        if (window.BaseMapEngine && typeof window.BaseMapEngine.renderGeoJson === "function") {
+          window.BaseMapEngine.renderGeoJson(gj);
+        }
+        const fnName = (window.BaseMapEngine && window.BaseMapEngine.getGeoFeatureName)
+          ? window.BaseMapEngine.getGeoFeatureName
+          : (p => (p && (p.NAME || p.name || p.SUBJECTO || p.PARTOF)) || null);
+        const uniq = [...new Set((gj.features || []).map(f => fnName(f.properties)).filter(Boolean))];
+        fileBadge.textContent = "ফাইল: " + step.path.replace("../", "");
+        countEl.textContent = `মোট চিহ্নিত অঞ্চল/সাম্রাজ্য: ${uniq.length}`;
+        infoBox.innerHTML = `<strong>${step.label}:</strong> ঐতিহাসিক মানচিত্র লোড হয়েছে। যেকোনো রঙিন অঞ্চলে ক্লিক করে তার নাম দেখুন।`;
+      } catch (e) {
+        fileBadge.textContent = "লোড করা যায়নি: " + step.path.replace("../", "");
+      }
+    }
+
+    document.querySelectorAll(".era-btn").forEach(btn => {
+      btn.addEventListener("click", () => setEraFilter(btn.dataset.era));
+    });
+    document.getElementById("tlSlider").addEventListener("input", (e) => syncSliderPos(Number(e.target.value)));
+    document.getElementById("tlPrevBtn").onclick = () => syncSliderPos(Number(document.getElementById("tlSlider").value) - 1);
+    document.getElementById("tlNextBtn").onclick = () => syncSliderPos(Number(document.getElementById("tlSlider").value) + 1);
+
+    window.loadCentralBaseMap({
+      key: "INTL_WORLD_BASE_MAP_V1",
+      jsonUrl: "./INTL_WORLD_BASE_MAP_V1_data.json",
+      mountId: "baseMapMount",
+      statusId: "mapLoaderStatus",
+      onReady: async function () {
+        await discoverGeoJsonSnapshots();
+        setEraFilter("all");
+      }
+    });
+  </script>
+</body>
+</html>
